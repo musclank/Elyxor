@@ -212,12 +212,7 @@ for(const side of [-1,1]){
   cylinder(wrist,.22,.25,.35,armorDark,[0,0,0],[0,0,Math.PI/2]);
   box(wrist,[.65,.5,.72],armor,[0,-.35,.05]);
   for(const f of [-.2,.2])box(wrist,[.16,.35,.22],armorLight,[f,-.67,.25]);
-  if(side===1){
-    // Forearm-mounted energy blade emitter.
-    box(elbow,[.22,.65,.22],purple,[.38,-.6,.38]);
-    const blade=addMesh(elbow,new THREE.ConeGeometry(.13,2.8,8),violetGlow,[.38,-1.95,.38],[Math.PI,0,0]);
-    blade.visible=false;mech.userData.blade=blade;
-  }
+  if(side===1){\n    // Industrial manipulator attachment for handling maintenance equipment.\n    box(elbow,[.22,.65,.22],armorLight,[.38,-.6,.38]);\n  }
   arms.push({shoulder,elbow,wrist,side});
 }
 // Shoulder fins and backpack thrusters.
@@ -241,15 +236,7 @@ torus(beaconGroup,1.45,.12,violetGlow,[0,2.5,0],[Math.PI/2,0,0]);
 sphere(beaconGroup,.65,glow,[0,4.05,0]);
 const beaconBeam=addMesh(beaconGroup,new THREE.CylinderGeometry(.08,.7,7,16,1,true),new THREE.MeshBasicMaterial({color:0x8b5cf6,transparent:true,opacity:.12,side:THREE.DoubleSide}),[0,6.8,0]);
 
-// Energy pulse rings, dash trails and target lock visuals.
-const pulseMat=new THREE.MeshBasicMaterial({color:0xb794ff,transparent:true,opacity:.8,side:THREE.DoubleSide});
-const pulseRing=torus(scene,1,.12,pulseMat,[0,.4,0],[Math.PI/2,0,0]);pulseRing.visible=false;
-const attackBeam=addMesh(scene,new THREE.CylinderGeometry(.12,.45,1,12,1,true),new THREE.MeshBasicMaterial({color:0x8eeeff,transparent:true,opacity:.85,emissive:0x39aaff,emissiveIntensity:2,side:THREE.DoubleSide}),[0,2,0]);attackBeam.visible=false;
-const targetGroup=new THREE.Group();scene.add(targetGroup);targetGroup.position.set(-15,0,-12);
-cylinder(targetGroup,.7,.9,1.2,armorDark,[0,.6,0]);box(targetGroup,[1.6,1.2,1.2],armorLight,[0,1.7,0]);sphere(targetGroup,.4,violetGlow,[0,2.6,.1]);const targetRing=torus(targetGroup,1.7,.1,violetGlow,[0,.15,0],[Math.PI/2,0,0]);
-const lockReticle=torus(scene,1.6,.08,glow,[0,3,0],[Math.PI/2,0,0]);lockReticle.visible=false;
-
-// Collectible energy shards.
+// Worker service station and maintenance equipment.\n// Collectible energy shards.
 const pickups=[];
 for(let i=0;i<14;i++){
   const g=new THREE.Group();scene.add(g);
@@ -264,10 +251,7 @@ for(let i=0;i<14;i++){
 const keys=new Set();
 let joyPointer=null,joyVector=new THREE.Vector2(),cameraPointer=null,lastPointerX=0,lastPointerY=0;
 let cameraYaw=0,cameraPitch=.22,cameraDistance=13;
-let xp=0,level=1,crystals=0,credits=0,energy=100,health=100;
-let locked=false,dashTimer=0,attackTimer=0,skillTimer=0,pulseTimer=0,toastTimer=0,interactCooldown=0;
-let targetHP=100,targetRespawnTimer=0,targetAlive=true;
-const clock=new THREE.Clock();
+let workDone=0,energy=100,health=100;\nlet toastTimer=0,interactCooldown=0,scanTimer=0;\nconst totalTasks=5;\nconst clock=new THREE.Clock();
 const moveVec=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3();
 const cameraTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3();
 const tempVec=new THREE.Vector3();
@@ -277,69 +261,26 @@ const isTouch=matchMedia('(pointer: coarse)').matches || 'ontouchstart' in windo
 function showToast(text){
   toastEl.textContent=text;toastEl.classList.add('show');toastTimer=1.8;
 }
-function updateXP(amount){
-  xp+=amount;
-  while(xp>=100){xp-=100;level++;crystals+=3;credits+=25;showToast('MECH LEVEL UP · LV '+String(level).padStart(2,'0'));}
-  xpFill.style.width=xp+'%';xpText.textContent=xp+' / 100 XP';levelEl.textContent=String(level).padStart(2,'0');
-  document.querySelector('#crystal-count').textContent=crystals;
-  document.querySelector('#coin-count').textContent=credits;
+function updateWork(amount){
+  workDone=Math.min(totalTasks,workDone+amount);
+  taskFill.style.width=(workDone/totalTasks*100)+'%';
+  taskCount.textContent=workDone+' / '+totalTasks;
+  if(workDone>=totalTasks){taskDescription.textContent='Shift complete — all service checks passed';showToast('MAINTENANCE SHIFT COMPLETE');}
 }
 function setEnergy(v){energy=THREE.MathUtils.clamp(v,0,100);energyFill.style.width=energy+'%';}
-function doDash(){
-  if(energy<18){showToast('ENERGY INSUFFICIENT');return;}
-  setEnergy(energy-18);dashTimer=.42;showToast('THRUSTER BURST');
-}
-function doSkill(){
-  if(energy<30){showToast('ENERGY INSUFFICIENT');return;}
-  setEnergy(energy-30);skillTimer=.8;pulseTimer=1.05;pulseRing.visible=true;pulseRing.position.set(mech.position.x,.45,mech.position.z);pulseRing.scale.set(.2,.2,.2);\n  if(targetAlive&&mech.position.distanceTo(targetGroup.position)<=14)damageTarget(52);else showToast('VOID PULSE · NO HOSTILE IN RANGE');
-}
-function updateTargetHud(){
-  targetHpFill.style.width=targetHP+'%';
-  targetHpText.textContent=Math.ceil(targetHP)+'%';
-}
-function damageTarget(amount){
-  if(!targetAlive)return;
-  targetHP=Math.max(0,targetHP-amount);
-  updateTargetHud();
-  if(targetHP<=0){
-    targetAlive=false;targetGroup.visible=false;targetRespawnTimer=6;
-    locked=false;lockReticle.visible=false;
-    credits+=20;document.querySelector('#coin-count').textContent=credits;
-    updateXP(40);showToast('TARGET DESTROYED · +40 XP');
-  }else{
-    showToast('TARGET HIT · '+Math.ceil(targetHP)+'% HP');
-  }
-}
-function doAttack(){
-  attackTimer=.28;mech.userData.blade.visible=true;
-  if(targetAlive&&mech.position.distanceTo(targetGroup.position)<=10){
-    const start=mech.position.clone().add(new THREE.Vector3(0,3.1,0));
-    const end=targetGroup.position.clone().add(new THREE.Vector3(0,2,0));
-    const beamDir=end.clone().sub(start);
-    attackBeam.position.copy(start).addScaledVector(beamDir,.5);
-    attackBeam.scale.set(1,beamDir.length(),1);
-    attackBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),beamDir.normalize());
-    attackBeam.visible=true;damageTarget(28);
-  }else showToast('ENERGY STRIKE · OUT OF RANGE');
-}
 function doInteract(){
-  const d=mech.position.distanceTo(beaconGroup.position);
-  if(d<7){if(interactCooldown<=0){credits+=10;document.querySelector('#coin-count').textContent=credits;interactCooldown=2;showToast('ORBITAL BEACON · +10 CREDITS');}}
-  else showToast('MOVE CLOSER TO THE BEACON');
+  if(mech.position.distanceTo(beaconGroup.position)<8){
+    if(interactCooldown<=0&&workDone<totalTasks){
+      updateWork(1);setEnergy(energy+22);interactCooldown=1.4;
+      const tasks=['Inspect coolant lines','Calibrate power relay','Repair service panel','Secure cargo coupler','Run final system check'];
+      taskDescription.textContent=workDone<totalTasks?tasks[workDone]:'Shift complete — all service checks passed';
+      showToast('SERVICE TASK COMPLETE · SYSTEMS CHECKED');
+    }else if(workDone>=totalTasks)showToast('SHIFT COMPLETE · RETURN TO DOCK');
+  }else showToast('MOVE CLOSER TO THE SERVICE CONSOLE');
 }
-function toggleLock(){
-  locked=!locked;lockReticle.visible=locked;
-  showToast(locked?'TARGET LOCKED':'TARGET LOCK RELEASED');
-}
-function action(name){
-  if(name==='dash')doDash();
-  else if(name==='skill')doSkill();
-  else if(name==='attack')doAttack();
-  else if(name==='interact')doInteract();
-  else if(name==='lock')toggleLock();
-  else if(name==='crystal'){crystals+=1;document.querySelector('#crystal-count').textContent=crystals;showToast('+1 CRYSTAL');}
-  else if(name==='coin'){credits+=10;document.querySelector('#coin-count').textContent=credits;showToast('+10 CREDITS');}
-}
+function doScan(){scanTimer=1.2;showToast(mech.position.distanceTo(beaconGroup.position)<15?'SCAN COMPLETE · SERVICE CONSOLE IDENTIFIED':'SCAN COMPLETE · NO SERVICE ISSUE NEARBY');}
+function doDock(){if(mech.position.distanceTo(landingPad.position)<9){setEnergy(100);health=100;showToast('CHARGING DOCK · FRAME RECHARGED');}else showToast('RETURN TO THE CENTRAL CHARGING PAD');}
+function action(name){if(name==='interact')doInteract();else if(name==='scan')doScan();else if(name==='dock')doDock();}
 document.querySelectorAll('[data-action]').forEach(btn=>{
   btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.classList.add('active');action(btn.dataset.action);});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>btn.classList.remove('active')));
@@ -354,10 +295,7 @@ document.addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
   keys.add(e.key.toLowerCase());
   if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
-  if(e.key===' '&&!e.repeat)doDash();
-  if(e.key.toLowerCase()==='q')doSkill();
-  if(e.key.toLowerCase()==='e')doAttack();
-  if(e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();\n  if(e.key.toLowerCase()==='q')doScan();
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 
@@ -399,7 +337,7 @@ function updateMech(dt){
   const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
   moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
   if(moveVec.lengthSq()>0)moveVec.normalize();
-  const speed=dashTimer>0?23:9.5;
+  const speed=9.5;
   if(moving){
     mech.position.addScaledVector(moveVec,speed*dt);
     const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
@@ -425,28 +363,13 @@ function updateMech(dt){
   torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
   torso.rotation.z=moving?input.x*.06:0;
   bodyRoot.rotation.y=0;
-  if(dashTimer>0){dashTimer-=dt;mech.position.addScaledVector(moveVec,dt*8);}
-  if(attackTimer>0){attackTimer-=dt;if(attackTimer<=0){mech.userData.blade.visible=false;attackBeam.visible=false;}}\n  if(!targetAlive){targetRespawnTimer-=dt;if(targetRespawnTimer<=0){targetAlive=true;targetHP=100;targetGroup.visible=true;updateTargetHud();showToast('HOSTILE TARGET RESPAWNED');}}\n  if(targetAlive)targetGroup.rotation.y+=dt*.35;
-  if(skillTimer>0)skillTimer-=dt;
-  if(pulseTimer>0){pulseTimer-=dt;const p=1-pulseTimer/1.05;pulseRing.scale.setScalar(.2+p*18);pulseRing.material.opacity=Math.max(0,pulseTimer);if(pulseTimer<=0)pulseRing.visible=false;}
-  setEnergy(energy+dt*(moving?2.2:6));
-  interactCooldown=Math.max(0,interactCooldown-dt);
-  if(locked&&targetAlive){
-    const targetPos=targetGroup.position.clone();targetPos.y=3;
-    lockReticle.position.lerp(targetPos,.12);lockReticle.rotation.z+=dt*.8;
-    // Target lock smoothly turns the mech toward the hostile, like a MOBA lock-on.
-    const lockDirection=targetGroup.position.clone().sub(mech.position);
-    const lockYaw=Math.atan2(lockDirection.x,lockDirection.z);
-    const lockDelta=THREE.MathUtils.euclideanModulo(lockYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
-    mech.rotation.y+=lockDelta*(1-Math.exp(-7*dt));
-  }
-  beaconGroup.rotation.y+=dt*.25;
+  setEnergy(energy+dt*(moving?2.2:6));\n  interactCooldown=Math.max(0,interactCooldown-dt);\n  if(scanTimer>0)scanTimer-=dt;\n  beaconGroup.rotation.y+=dt*.25;
   beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
   pickups.forEach(p=>{
     if(!p.active)return;
     p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
     if(mech.position.distanceTo(p.group.position)<2.2){
-      p.active=false;p.group.visible=false;updateXP(15);crystals++;document.querySelector('#crystal-count').textContent=crystals;showToast('VOID SHARD COLLECTED · +15 XP');
+      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
     }
   });
   posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
@@ -475,10 +398,10 @@ function animate(){
   renderer.render(scene,camera);
 }
 cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
-updateTargetHud();
+
 mech.rotation.y=Math.PI;
 updateCamera(1/60);animate();
 setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
 if(isTouch){document.querySelector('#controls-hint').style.display='none';}
 else{joy.style.opacity='.75';document.querySelector('.action-cluster').style.opacity='.92';}
-showToast('MECH SYSTEM READY');
+showToast('WORKER FRAME READY');

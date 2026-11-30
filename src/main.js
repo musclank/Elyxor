@@ -486,6 +486,7 @@ function updateMech(dt){
     mech.position.y=THREE.MathUtils.damp(mech.position.y,targetHeight,1.7,dt);
     if(mech.position.distanceTo(activeRock.position)<8){
       asteroidTargetIndex++;
+      taskCount.textContent=Math.min(asteroidTargetIndex,asteroidRoute.length)+' / '+asteroidRoute.length;taskFill.style.width=(Math.min(asteroidTargetIndex,asteroidRoute.length)/asteroidRoute.length*100)+'%';
       if(asteroidTargetIndex>=asteroidRoute.length){routeCompleted=true;showToast('ASTEROID ROUTE COMPLETE · ALL WAYPOINTS VISITED');taskDescription.textContent='All asteroid waypoints reached';}
       else{showToast('ASTEROID WAYPOINT '+String(asteroidTargetIndex).padStart(2,'0')+' / '+asteroidRoute.length);taskDescription.textContent='Fly to asteroid waypoint '+asteroidTargetIndex+' / '+asteroidRoute.length;}
     }
@@ -524,7 +525,7 @@ function updateMech(dt){
     if(!p.active)return;
     p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
     if(mech.position.distanceTo(p.group.position)<2.2){
-      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
+      p.active=false;p.group.visible=false;setEnergy(energy+18);showToast('FLIGHT SUPPLY COLLECTED · ENERGY +18');
     }
   });
   posEl.textContent='FLIGHT · X '+Math.round(mech.position.x)+' Y '+Math.round(mech.position.y)+' Z '+Math.round(mech.position.z);
@@ -554,6 +555,7 @@ function animate(){
 }
 cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?19:16;
 taskDescription.textContent='Fly to asteroid waypoint 1 / '+asteroidRoute.length;
+taskCount.textContent='0 / '+asteroidRoute.length;taskFill.style.width='0%';
 
 mech.rotation.y=Math.PI;
 updateCamera(1/60);animate();

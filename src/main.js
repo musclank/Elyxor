@@ -121,6 +121,7 @@ for(let i=0;i<12;i++){const a=i*Math.PI/6;sphere(station,1.2,glow,[Math.cos(a)*2
 const asteroidMat=mat(0x56677e,.48,.78);
 const asteroidRocks=[];
 const asteroidRoute=[];
+const asteroidMarkers=[];
 const routeCoords=[
   [0,12,-24], [34,18,-48], [72,14,-22], [96,24,24],
   [68,16,72], [22,22,98], [-34,14,78], [-82,20,48],
@@ -139,7 +140,7 @@ for(let i=0;i<58;i++){
     const marker=new THREE.Group();scene.add(marker);marker.position.copy(rock.position);
     const ring=torus(marker,Math.max(4,s*1.15),.22,routeMarkerMat,[0,0,0],[Math.PI/2,0,0]);
     const beam=addMesh(marker,new THREE.CylinderGeometry(.08,.45,9,12,1,true),new THREE.MeshBasicMaterial({color:0x57f7d2,transparent:true,opacity:.16,side:THREE.DoubleSide}),[0,5,0]);
-    marker.userData={ring,beam,baseY:y};asteroidRoute.push(marker);
+    marker.userData={ring,beam,baseY:y};asteroidMarkers.push(marker);
   }else{
     rock.position.set((Math.random()-.5)*250,Math.random()*65+4,(Math.random()-.5)*250);
   }
@@ -517,7 +518,7 @@ function updateMech(dt){
   marketButton.classList.toggle('nearby',marketNear);
   marketButton.title=marketNear?'Access Elysium Token Observatory':'Move closer to the Token Observatory';
   beaconGroup.rotation.y+=dt*.25;
-  asteroidRoute.forEach((rock,index)=>{const marker=rock;});
+  asteroidMarkers.forEach((marker,index)=>{marker.rotation.y+=dt*.18;const active=index===asteroidTargetIndex;marker.userData.ring.scale.setScalar(active?1.25+Math.sin(clock.elapsedTime*4)*.12:1);marker.userData.beam.material.opacity=active?.28:.08;});
   beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
   pickups.forEach(p=>{
     if(!p.active)return;
@@ -552,6 +553,7 @@ function animate(){
   renderer.render(scene,camera);
 }
 cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?19:16;
+taskDescription.textContent='Fly to asteroid waypoint 1 / '+asteroidRoute.length;
 
 mech.rotation.y=Math.PI;
 updateCamera(1/60);animate();

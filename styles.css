@@ -158,3 +158,9 @@ body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;touch-action:
 /* Remove the 3D game arena from the public page while retaining its token data handlers. */
 #game-shell{display:none!important}
 .product-nav-cta{font:700 10px var(--font-tech);cursor:pointer}
+
+
+/* Restore reliable document scrolling on mobile browsers. */
+html,body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch}
+body{position:relative;overscroll-behavior-y:auto}
+.product-page{overflow:visible;min-height:100%;touch-action:pan-y!important}

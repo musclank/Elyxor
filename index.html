@@ -62,7 +62,13 @@
 
     <footer class="bottom-hud"><span><i class="live-dot"></i> MISSION SYSTEMS ONLINE</span><span id="position-readout">X 000 · Z 000</span><span>ELYXOR WORKER FRAME <b>0.2</b></span></footer>
 
-    <section class="token-terminal" id="token-terminal" aria-hidden="true">
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="menu-overlay" id="menu-overlay" aria-hidden="true"><div class="menu-panel"><button class="close-menu" id="menu-close" aria-label="Close menu">×</button><div class="eyebrow">WORKER SYSTEM</div><h2>SERVICE<br><em>PAUSED</em></h2><p>Worker frame is standing by.</p><button class="primary-button" id="resume-button">RESUME SHIFT</button><div class="menu-note">ELYXOR · ENTER THE UNKNOWN</div></div></div>
+    <div class="loading-screen" id="loading-screen"><div class="loading-logo">ELYXOR</div><div class="loading-sub">LOADING 32-BIT WORLD</div><div class="loading-bar"><i></i></div></div>
+  </main>
+
+  <section class="token-terminal" id="token-terminal" aria-hidden="true">
       <div class="terminal-window">
         <header class="terminal-head"><div class="terminal-brand"><span class="terminal-mark">E</span><div><b>ELYSIUM TOKEN OBSERVATORY</b><small>ELYXOR · MARKET INTELLIGENCE</small></div></div><button class="terminal-close" id="token-terminal-close" aria-label="Close token terminal">×</button></header>
         <div class="terminal-status"><span><i class="live-dot"></i> CHAIN 99901 · ELYSIUM MAINNET</span><span id="token-updated">CONNECTING TO INDEXER…</span></div>
@@ -72,17 +78,12 @@
       </div>
     </section>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <div class="menu-overlay" id="menu-overlay" aria-hidden="true"><div class="menu-panel"><button class="close-menu" id="menu-close" aria-label="Close menu">×</button><div class="eyebrow">WORKER SYSTEM</div><h2>SERVICE<br><em>PAUSED</em></h2><p>Worker frame is standing by.</p><button class="primary-button" id="resume-button">RESUME SHIFT</button><div class="menu-note">ELYXOR · ENTER THE UNKNOWN</div></div></div>
-    <div class="loading-screen" id="loading-screen"><div class="loading-logo">ELYXOR</div><div class="loading-sub">LOADING 32-BIT WORLD</div><div class="loading-bar"><i></i></div></div>
-  </main>
-
   <main class="product-page" id="elyxor-product">
     <div class="product-announce"><span>ELYXOR // ORBITAL ADVENTURE</span><span>RETRO LOW-POLY SCI-FI GAME</span></div>
     <nav class="product-nav" aria-label="Main navigation">
       <a class="product-wordmark" href="#elyxor-product">ELYXOR<span>®</span></a>
-      <div class="product-nav-links"><a href="#game-shell">PLAY</a><a href="#game-details">THE GAME</a><a href="#game-features">FEATURES</a></div>
-      <a class="product-nav-cta" href="#game-shell">ENTER WORLD <span>↗</span></a>
+      <div class="product-nav-links"><a href="#game-details">THE WORLD</a><a href="#game-features">FEATURES</a></div>
+      <button class="product-nav-cta" type="button" data-action="market">TOKEN DATA <span>↗</span></button>
     </nav>
 
     <section class="product-hero" id="game-details">
@@ -107,9 +108,9 @@
         <p class="product-lead">A strange new frontier. A worker frame. A world of low-poly planets and forgotten asteroids.</p>
         <p class="product-copy">Pilot your mechanical worker through a retro-inspired orbital landscape. Explore, complete service tasks, and discover on-chain tokens from the Elysium network.</p>
         <div class="product-tags"><span>32-BIT INSPIRED</span><span>3D EXPLORATION</span><span>WEB GAME</span></div>
-        <a class="product-buy-button" href="#game-shell">PLAY THE GAME <span>↗</span></a>
+        <a class="product-buy-button" href="#game-features">EXPLORE ELYXOR <span>↗</span></a>
         <button class="product-token-button" type="button" data-action="market">OPEN ELYSIUM TOKEN OBSERVATORY <span>↗</span></button>
-        <div class="product-shipping-note"><span>◆</span> FREE TO EXPLORE · PLAY IN YOUR BROWSER</div>
+        <div class="product-shipping-note"><span>◆</span> RETRO SCI-FI WORLD · ELYSIUM TOKEN DATA</div>
         <div class="product-accordion">
           <details open><summary>THE EXPERIENCE <span>＋</span></summary><p>Move through a low-poly orbital environment, follow mission markers, and interact with your worker frame.</p></details>
           <details><summary>CONTROLS <span>＋</span></summary><p>Use WASD or the on-screen joystick to move. Drag to rotate the camera. Use the action controls to work, scan, dock, and access token data.</p></details>
@@ -127,7 +128,7 @@
       <article class="feature-card"><div class="feature-number">FEATURE 02</div><div class="feature-icon">⌘</div><h3>WORKER FRAME</h3><p>Control a mechanical worker and complete service objectives.</p></article>
       <article class="feature-card"><div class="feature-number">FEATURE 03</div><div class="feature-icon">▤</div><h3>TOKEN OBSERVATORY</h3><p>Access Elysium token information from inside the game world.</p></article>
     </section>
-    <footer class="product-footer"><a class="product-wordmark" href="#elyxor-product">ELYXOR<span>®</span></a><span>ENTER THE UNKNOWN.</span><a href="#game-shell">BACK TO GAME ↑</a></footer>
+    <footer class="product-footer"><a class="product-wordmark" href="#elyxor-product">ELYXOR<span>®</span></a><span>ENTER THE UNKNOWN.</span><a href="#elyxor-product">BACK TO TOP ↑</a></footer>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>

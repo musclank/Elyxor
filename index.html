@@ -52,7 +52,6 @@
     <div class="mobile-controls" id="mobile-controls">
       <div class="joystick" id="joystick" aria-label="Movement joystick"><div class="joy-base"><div class="joy-knob" id="joy-knob"></div></div><span class="joy-label">FLIGHT</span></div>
       <div class="action-cluster">
-        <button class="action-button market-button" data-action="market"><span class="action-icon">▤</span><small>TOKENS</small></button>
         <button class="action-button scan-button" data-action="scan"><span class="action-icon">⌖</span><small>SCAN</small></button>
         <button class="action-button interact-button" data-action="interact"><span class="action-icon">⬡</span><small>WORK</small></button>
         <button class="action-button dock-button" data-action="dock"><span class="action-icon">⌁</span><small>DOCK</small></button>
@@ -68,22 +67,13 @@
     <div class="loading-screen" id="loading-screen"><div class="loading-logo">ELYXOR</div><div class="loading-sub">LOADING 32-BIT WORLD</div><div class="loading-bar"><i></i></div></div>
   </main>
 
-  <section class="token-terminal" id="token-terminal" aria-hidden="true">
-      <div class="terminal-window">
-        <header class="terminal-head"><div class="terminal-brand"><span class="terminal-mark">E</span><div><b>ELYSIUM TOKEN OBSERVATORY</b><small>ELYXOR · MARKET INTELLIGENCE</small></div></div><button class="terminal-close" id="token-terminal-close" aria-label="Close token terminal">×</button></header>
-        <div class="terminal-status"><span><i class="live-dot"></i> CHAIN 99901 · ELYSIUM MAINNET</span><span id="token-updated">CONNECTING TO INDEXER…</span></div>
-        <div class="terminal-toolbar"><div><b>ON-CHAIN TOKENS</b><small>Auto-refreshes every 30 seconds while open</small></div><button id="token-refresh" class="terminal-refresh">↻ REFRESH</button></div>
-        <div class="token-table-wrap"><table class="token-table"><thead><tr><th>ASSET</th><th>PRICE</th><th>24H</th><th>MARKET CAP</th><th>24H VOL</th><th>HOLDERS</th></tr></thead><tbody id="token-rows"><tr><td colspan="5" class="token-empty">CONNECTING TO ELYSIUM DATA…</td></tr></tbody></table></div>
-        <div class="terminal-foot"><span id="token-feed-status">DATA SOURCE: ELYSCAN INDEXER</span><a href="https://elyscan.live/tokens" target="_blank" rel="noopener noreferrer">OPEN EXPLORER ↗</a></div>
-      </div>
-    </section>
+
 
   <main class="product-page" id="elyxor-product">
     <div class="product-announce"><span>ELYXOR // ORBITAL ADVENTURE</span><span>RETRO LOW-POLY SCI-FI GAME</span></div>
     <nav class="product-nav" aria-label="Main navigation">
       <a class="product-wordmark" href="#elyxor-product">ELYXOR<span>®</span></a>
       <div class="product-nav-links"><a href="#game-details">THE WORLD</a><a href="#game-features">FEATURES</a></div>
-      <button class="product-nav-cta" type="button" data-action="market">TOKEN DATA <span>↗</span></button>
     </nav>
 
     <section class="product-hero" id="game-details">
@@ -110,7 +100,6 @@
         <div class="product-gallery-thumbs">
           <div class="art-thumb thumb-planet"><span>01</span><b>FRONTIER</b></div>
           <div class="art-thumb thumb-frame"><span>02</span><b>WORKER FRAME</b></div>
-          <div class="art-thumb thumb-token"><span>03</span><b>TOKEN DATA</b></div>
         </div>
       </div>
 
@@ -119,15 +108,13 @@
         <h2>ELYXOR:<br><em>ORBITAL FRONTIER</em></h2>
         <div class="product-rating"><span>★ ★ ★ ★ ★</span><small>AN ADVENTURE BUILT FOR EXPLORERS</small></div>
         <p class="product-lead">A strange new frontier. A worker frame. A world of low-poly planets and forgotten asteroids.</p>
-        <p class="product-copy">Pilot your mechanical worker through a retro-inspired orbital landscape. Explore, complete service tasks, and discover on-chain tokens from the Elysium network.</p>
+        <p class="product-copy">Pilot your mechanical worker through a retro-inspired orbital landscape. Explore, complete service tasks, and discover forgotten asteroids.</p>
         <div class="product-tags"><span>32-BIT INSPIRED</span><span>3D EXPLORATION</span><span>WEB GAME</span></div>
         <a class="product-buy-button" href="#game-features">EXPLORE ELYXOR <span>↗</span></a>
-        <button class="product-token-button" type="button" data-action="market">OPEN ELYSIUM TOKEN OBSERVATORY <span>↗</span></button>
         <div class="product-shipping-note"><span>◆</span> RETRO SCI-FI WORLD · ELYSIUM TOKEN DATA</div>
         <div class="product-accordion">
           <details open><summary>THE EXPERIENCE <span>＋</span></summary><p>Move through a low-poly orbital environment, follow mission markers, and interact with your worker frame.</p></details>
           <details><summary>CONTROLS <span>＋</span></summary><p>Use WASD or the on-screen joystick to move. Drag to rotate the camera. Use the action controls to work, scan, dock, and access token data.</p></details>
-          <details><summary>ELYSIUM NETWORK <span>＋</span></summary><p>Open the Token Observatory to view token information sourced from the Elysium ecosystem.</p></details>
         </div>
       </div>
     </section>
@@ -139,11 +126,9 @@
     <section class="product-feature-grid">
       <article class="feature-card feature-wide"><div class="feature-number">FEATURE 01</div><div class="feature-pixel-art"><span class="pixel-sun"></span><span class="pixel-ground"></span><span class="pixel-frame"></span></div><h3>EXPLORE THE FRONTIER</h3><p>Travel across asteroid routes and discover the orbital landscape.</p></article>
       <article class="feature-card"><div class="feature-number">FEATURE 02</div><div class="feature-icon">⌘</div><h3>WORKER FRAME</h3><p>Control a mechanical worker and complete service objectives.</p></article>
-      <article class="feature-card"><div class="feature-number">FEATURE 03</div><div class="feature-icon">▤</div><h3>TOKEN OBSERVATORY</h3><p>Access Elysium token information from inside the game world.</p></article>
     </section>
     <footer class="product-footer"><a class="product-wordmark" href="#elyxor-product">ELYXOR<span>®</span></a><span>ENTER THE UNKNOWN.</span><a href="#elyxor-product">BACK TO TOP ↑</a></footer>
   </main>
   <script type="module" src="./src/trading-bot-gif.js"></script>
-  <script type="module" src="./src/token-observatory.js?v=7ae35fc"></script>
 </body>
 </html>

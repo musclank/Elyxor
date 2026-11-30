@@ -30,7 +30,7 @@ function renderTokens(data){
    tr.className='token-clickable';
    const link=document.createElement('a');
    link.className='token-row-link';
-   link.href='https://elyscan.live';
+   link.href='https://elyscan.live/tokens';
    link.target='_blank';
    link.rel='noopener noreferrer';
    link.setAttribute('aria-label','View '+name+' token on Elysium Explorer');

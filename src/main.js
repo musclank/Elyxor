@@ -3,10 +3,11 @@ import * as THREE from 'three';
 const host = document.querySelector('#scene');
 const shell = document.querySelector('#game-shell');
 const toastEl = document.querySelector('#toast');
+const taskFill = document.querySelector('#task-fill');
+const taskCount = document.querySelector('#task-count');
+const taskDescription = document.querySelector('#task-description');
 
 const healthFill = document.querySelector('#health-fill');
-const targetHpFill = document.querySelector('#target-hp-fill');
-const targetHpText = document.querySelector('#target-hp-text');
 const energyFill = document.querySelector('#energy-fill');
 const posEl = document.querySelector('#position-readout');
 const joy = document.querySelector('#joystick');

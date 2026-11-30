@@ -440,7 +440,8 @@ function animate(){
   updateMech(dt);updateCamera(dt);
   renderer.render(scene,camera);
 }
-cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;\nmech.rotation.y=Math.PI;
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+mech.rotation.y=Math.PI;
 updateCamera(1/60);animate();
 setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
 if(isTouch){document.querySelector('#controls-hint').style.display='none';}

@@ -3,9 +3,7 @@ import * as THREE from 'three';
 const host = document.querySelector('#scene');
 const shell = document.querySelector('#game-shell');
 const toastEl = document.querySelector('#toast');
-const xpFill = document.querySelector('#xp-fill');
-const xpText = document.querySelector('#xp-text');
-const levelEl = document.querySelector('#level');
+
 const healthFill = document.querySelector('#health-fill');
 const targetHpFill = document.querySelector('#target-hp-fill');
 const targetHpText = document.querySelector('#target-hp-text');
@@ -212,7 +210,10 @@ for(const side of [-1,1]){
   cylinder(wrist,.22,.25,.35,armorDark,[0,0,0],[0,0,Math.PI/2]);
   box(wrist,[.65,.5,.72],armor,[0,-.35,.05]);
   for(const f of [-.2,.2])box(wrist,[.16,.35,.22],armorLight,[f,-.67,.25]);
-  if(side===1){\n    // Industrial manipulator attachment for handling maintenance equipment.\n    box(elbow,[.22,.65,.22],armorLight,[.38,-.6,.38]);\n  }
+  if(side===1){
+    // Industrial manipulator attachment for handling maintenance equipment.
+    box(elbow,[.22,.65,.22],armorLight,[.38,-.6,.38]);
+  }
   arms.push({shoulder,elbow,wrist,side});
 }
 // Shoulder fins and backpack thrusters.
@@ -236,7 +237,8 @@ torus(beaconGroup,1.45,.12,violetGlow,[0,2.5,0],[Math.PI/2,0,0]);
 sphere(beaconGroup,.65,glow,[0,4.05,0]);
 const beaconBeam=addMesh(beaconGroup,new THREE.CylinderGeometry(.08,.7,7,16,1,true),new THREE.MeshBasicMaterial({color:0x8b5cf6,transparent:true,opacity:.12,side:THREE.DoubleSide}),[0,6.8,0]);
 
-// Worker service station and maintenance equipment.\n// Collectible energy shards.
+// Worker service station and maintenance equipment.
+// Collectible energy shards.
 const pickups=[];
 for(let i=0;i<14;i++){
   const g=new THREE.Group();scene.add(g);
@@ -251,7 +253,10 @@ for(let i=0;i<14;i++){
 const keys=new Set();
 let joyPointer=null,joyVector=new THREE.Vector2(),cameraPointer=null,lastPointerX=0,lastPointerY=0;
 let cameraYaw=0,cameraPitch=.22,cameraDistance=13;
-let workDone=0,energy=100,health=100;\nlet toastTimer=0,interactCooldown=0,scanTimer=0;\nconst totalTasks=5;\nconst clock=new THREE.Clock();
+let workDone=0,energy=100,health=100;
+let toastTimer=0,interactCooldown=0,scanTimer=0;
+const totalTasks=5;
+const clock=new THREE.Clock();
 const moveVec=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3();
 const cameraTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3();
 const tempVec=new THREE.Vector3();
@@ -295,7 +300,8 @@ document.addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
   keys.add(e.key.toLowerCase());
   if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
-  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();\n  if(e.key.toLowerCase()==='q')doScan();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='q')doScan();
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 
@@ -363,7 +369,10 @@ function updateMech(dt){
   torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
   torso.rotation.z=moving?input.x*.06:0;
   bodyRoot.rotation.y=0;
-  setEnergy(energy+dt*(moving?2.2:6));\n  interactCooldown=Math.max(0,interactCooldown-dt);\n  if(scanTimer>0)scanTimer-=dt;\n  beaconGroup.rotation.y+=dt*.25;
+  setEnergy(energy+dt*(moving?2.2:6));
+  interactCooldown=Math.max(0,interactCooldown-dt);
+  if(scanTimer>0)scanTimer-=dt;
+  beaconGroup.rotation.y+=dt*.25;
   beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
   pickups.forEach(p=>{
     if(!p.active)return;

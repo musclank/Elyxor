@@ -18,30 +18,25 @@
   </script>
 </head>
 <body>
-  <main id="game-shell" aria-label="ELYXOR mech arena">
-    <div id="scene" aria-label="Interactive 3D space arena"></div>
+  <main id="game-shell" aria-label="ELYXOR orbital maintenance facility">
+    <div id="scene" aria-label="Interactive 3D orbital work facility"></div>
     <div class="scene-vignette" aria-hidden="true"></div>
     <header class="top-hud">
       <a class="brand" href="./" aria-label="ELYXOR home">
         <span class="brand-mark"><span></span><span></span><span></span></span>
         <span class="brand-copy"><strong>ELYXOR</strong><small>ENTER THE UNKNOWN.</small></span>
       </a>
-      <div class="level-panel">
-        <div class="level-line"><span>LV. <b id="level">01</b></span><span id="xp-text">0 / 100 XP</span></div>
-        <div class="xp-track"><i id="xp-fill"></i></div>
-      </div>
-      <div class="resource-panel">
-        <div class="resource"><span class="crystal">◇</span><b id="crystal-count">0</b><button data-action="crystal" aria-label="Crystals">+</button></div>
+      <div class="work-panel"><div class="work-line"><span>MAINTENANCE SHIFT</span><b id="task-count">0 / 5</b></div><div class="work-track"><i id="task-fill"></i></div></div>
         <div class="resource"><span class="coin">◉</span><b id="coin-count">0</b><button data-action="coin" aria-label="Credits">+</button></div>
       </div>
       <button class="menu-button" id="menu-toggle" aria-label="Open menu"><span></span><span></span><span></span></button>
     </header>
 
     <section class="mission-card">
-      <div class="eyebrow"><i class="live-dot"></i> ORBITAL FRONTIER</div>
-      <h1>THE VOID<br><em>AWAITS.</em></h1>
-      <p>Explore the unknown. Command your mech.</p>
-      <div class="mission-meta"><span>SECTOR 07</span><span>·</span><span>LOW GRAVITY</span></div>
+      <div class="eyebrow"><i class="live-dot"></i> ORBITAL SERVICE BAY</div>
+      <h1>WORK THE<br><em>FRONTIER.</em></h1>
+      <p>Operate the worker frame. Keep the station running.</p>
+      <div class="mission-meta"><span>SERVICE SECTOR 07</span><span>·</span><span>MAINTENANCE ZONE</span></div>
     </section>
 
     <div class="radar" aria-label="Radar"><div class="radar-ring ring-a"></div><div class="radar-ring ring-b"></div><div class="radar-sweep"></div><i class="radar-player"></i><i class="radar-blip blip-one"></i><i class="radar-blip blip-two"></i><span>N</span><span>E</span><span>S</span><span>W</span></div>
@@ -52,29 +47,21 @@
       <div class="status-label">ELYXOR FRAME · A-01</div>
     </div>
 
-    <div class="target-status" id="target-status" aria-label="Hostile target status">
-      <div class="target-line"><span><i class="target-dot"></i> HOSTILE TARGET</span><b id="target-hp-text">100%</b></div>
-      <div class="target-track"><i id="target-hp-fill"></i></div>
-    </div>
-    <div class="controls-hint" id="controls-hint"><span class="hint-key">W A S D</span> MOVE <span class="hint-divider">/</span> DRAG TO LOOK</div>
+    <div class="worker-task" id="worker-task"><span class="task-led"></span><div><b>ACTIVE TASK</b><small id="task-description">Inspect the orbital service console</small></div></div>\n    <div class="controls-hint" id="controls-hint"><span class="hint-key">W A S D</span> MOVE <span class="hint-divider">/</span> DRAG TO LOOK</div>
 
     <div class="mobile-controls" id="mobile-controls">
       <div class="joystick" id="joystick" aria-label="Movement joystick"><div class="joy-base"><div class="joy-knob" id="joy-knob"></div></div><span class="joy-label">MOVE</span></div>
       <div class="action-cluster">
-        <button class="action-button lock-button" data-action="lock"><span class="action-icon">⌖</span><small>LOCK</small></button>
-        <button class="action-button dash-button" data-action="dash"><span class="action-icon">➤</span><small>DASH</small></button>
-        <button class="action-button skill-button" data-action="skill"><span class="action-icon">✧</span><small>SKILL</small></button>
-        <button class="action-button interact-button" data-action="interact"><span class="action-icon">⬡</span><small>INTERACT</small></button>
-        <button class="action-button attack-button" data-action="attack"><span class="action-icon">⚔</span><small>ATTACK</small></button>
+        <button class="action-button scan-button" data-action="scan"><span class="action-icon">⌖</span><small>SCAN</small></button>\n        <button class="action-button interact-button" data-action="interact"><span class="action-icon">⬡</span><small>WORK</small></button>\n        <button class="action-button dock-button" data-action="dock"><span class="action-icon">⌁</span><small>DOCK</small></button>
       </div>
       <div class="camera-touch" id="camera-touch" aria-label="Drag to rotate camera"></div>
     </div>
 
-    <footer class="bottom-hud"><span><i class="live-dot"></i> SYSTEM ONLINE</span><span id="position-readout">X 000 · Z 000</span><span>ELYXOR PROTOTYPE <b>0.1</b></span></footer>
+    <footer class="bottom-hud"><span><i class="live-dot"></i> WORKER SYSTEM ONLINE</span><span id="position-readout">X 000 · Z 000</span><span>ELYXOR WORKER FRAME <b>0.2</b></span></footer>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <div class="menu-overlay" id="menu-overlay" aria-hidden="true"><div class="menu-panel"><button class="close-menu" id="menu-close" aria-label="Close menu">×</button><div class="eyebrow">PILOT SYSTEM</div><h2>PAUSE<br><em>PROTOCOL</em></h2><p>You're exploring the Orbital Frontier.</p><button class="primary-button" id="resume-button">RESUME MISSION</button><div class="menu-note">ELYXOR · ENTER THE UNKNOWN</div></div></div>
-    <div class="loading-screen" id="loading-screen"><div class="loading-logo">ELYXOR</div><div class="loading-sub">INITIALIZING MECH SYSTEM</div><div class="loading-bar"><i></i></div></div>
+    <div class="menu-overlay" id="menu-overlay" aria-hidden="true"><div class="menu-panel"><button class="close-menu" id="menu-close" aria-label="Close menu">×</button><div class="eyebrow">WORKER SYSTEM</div><h2>SERVICE<br><em>PAUSED</em></h2><p>Worker frame is standing by.</p><button class="primary-button" id="resume-button">RESUME SHIFT</button><div class="menu-note">ELYXOR · ENTER THE UNKNOWN</div></div></div>
+    <div class="loading-screen" id="loading-screen"><div class="loading-logo">ELYXOR</div><div class="loading-sub">INITIALIZING WORKER FRAME</div><div class="loading-bar"><i></i></div></div>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>

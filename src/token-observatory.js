@@ -30,10 +30,11 @@ function renderTokens(data){
    tr.className='token-clickable';
    const link=document.createElement('a');
    link.className='token-row-link';
-   link.href='https://elyscan.live/tokens';
+   link.href='https://elyscan.live';
    link.target='_blank';
    link.rel='noopener noreferrer';
-   link.setAttribute('aria-label','View '+name+' token on Elysium Explorer');
+   link.setAttribute('aria-label','Open Elysium explorer for '+name);
+   link.addEventListener('click',e=>{e.preventDefault();window.location.assign(link.href);});
    link.append(b,small);
    asset.replaceChildren(link);
   }

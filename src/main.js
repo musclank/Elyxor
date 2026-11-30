@@ -117,18 +117,33 @@ torus(station,18,.9,trimMat,[0,0,0],[Math.PI/2,0,0]);
 for(let i=0;i<8;i++){const a=i*Math.PI/4;box(station,[3,3,20],armor,[Math.cos(a)*21,0,Math.sin(a)*21],[0,-a,0]);}
 for(let i=0;i<12;i++){const a=i*Math.PI/6;sphere(station,1.2,glow,[Math.cos(a)*26,0,Math.sin(a)*26]);}
 
-// Asteroids with irregular low-poly silhouettes.
-const asteroidMat=mat(0x34394b,.45,.85);
+// Asteroid field: a set of reachable flight destinations plus distant scenery.
+const asteroidMat=mat(0x56677e,.48,.78);
+const asteroidRocks=[];
+const asteroidRoute=[];
+const routeCoords=[
+  [0,12,-24], [34,18,-48], [72,14,-22], [96,24,24],
+  [68,16,72], [22,22,98], [-34,14,78], [-82,20,48],
+  [-96,12,-8], [-70,24,-58], [-32,16,-88], [10,28,46]
+];
+const routeMarkerMat=new THREE.MeshBasicMaterial({color:0x57f7d2,transparent:true,opacity:.82});
 for(let i=0;i<58;i++){
   const geo=new THREE.IcosahedronGeometry(1,1);
   const p=geo.attributes.position;
   for(let j=0;j<p.count;j++){const n=.72+Math.random()*.55;p.setXYZ(j,p.getX(j)*n,p.getY(j)*n,p.getZ(j)*n);}
   geo.computeVertexNormals();
   const rock=new THREE.Mesh(geo,asteroidMat);
-  const angle=Math.random()*Math.PI*2,dist=45+Math.random()*190;
-  rock.position.set(Math.cos(angle)*dist,Math.random()*75-24,-55-Math.random()*190);
-  const s=1.5+Math.random()*8;rock.scale.set(s,s*(.5+Math.random()),s*(.6+Math.random()));
-  rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(rock);
+  const s=2.2+Math.random()*7;rock.scale.set(s,s*(.5+Math.random()),s*(.6+Math.random()));
+  if(i<routeCoords.length){
+    const [x,y,z]=routeCoords[i];rock.position.set(x,y,z);asteroidRoute.push(rock);
+    const marker=new THREE.Group();scene.add(marker);marker.position.copy(rock.position);
+    const ring=torus(marker,Math.max(4,s*1.15),.22,routeMarkerMat,[0,0,0],[Math.PI/2,0,0]);
+    const beam=addMesh(marker,new THREE.CylinderGeometry(.08,.45,9,12,1,true),new THREE.MeshBasicMaterial({color:0x57f7d2,transparent:true,opacity:.16,side:THREE.DoubleSide}),[0,5,0]);
+    marker.userData={ring,beam,baseY:y};asteroidRoute.push(marker);
+  }else{
+    rock.position.set((Math.random()-.5)*250,Math.random()*65+4,(Math.random()-.5)*250);
+  }
+  rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(rock);asteroidRocks.push(rock);
 }
 
 // Playable orbital platform.
@@ -448,6 +463,8 @@ function getInput(){
   if(keys.has('s')||keys.has('arrowdown'))z+=1;
   return new THREE.Vector2(x,z).clampLength(0,1);
 }
+let asteroidTargetIndex=0;
+let routeCompleted=false;
 function updateMech(dt){
   const input=getInput();
   const moving=input.lengthSq()>.025;
@@ -455,41 +472,52 @@ function updateMech(dt){
   const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
   moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
   if(moveVec.lengthSq()>0)moveVec.normalize();
-  const speed=9.5;
+  const speed=17.5;
   if(moving){
     mech.position.addScaledVector(moveVec,speed*dt);
     const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
     const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
-    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
+    mech.rotation.y+=angleDelta*(1-Math.exp(-7*dt));
   }
-  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
-  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
-  walkPhase+=dt*(moving?8:1.5);
+  const activeRock=asteroidRoute[asteroidTargetIndex];
+  if(activeRock){
+    const targetHeight=activeRock.position.y+5.5;
+    mech.position.y=THREE.MathUtils.damp(mech.position.y,targetHeight,1.7,dt);
+    if(mech.position.distanceTo(activeRock.position)<8){
+      asteroidTargetIndex++;
+      if(asteroidTargetIndex>=asteroidRoute.length){routeCompleted=true;showToast('ASTEROID ROUTE COMPLETE · ALL WAYPOINTS VISITED');taskDescription.textContent='All asteroid waypoints reached';}
+      else{showToast('ASTEROID WAYPOINT '+String(asteroidTargetIndex).padStart(2,'0')+' / '+asteroidRoute.length);taskDescription.textContent='Fly to asteroid waypoint '+asteroidTargetIndex+' / '+asteroidRoute.length;}
+    }
+  }else mech.position.y=THREE.MathUtils.damp(mech.position.y,12,1.2,dt);
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-135,135);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-135,135);
+  walkPhase+=dt*(moving?7:1.5);
   const gait=moving?Math.sin(walkPhase):0;
   legs.forEach(({leg,shin,foot,side})=>{
-    leg.rotation.x=gait*.48;
-    shin.rotation.x=Math.max(0,-gait*.5);
-    foot.rotation.x=-shin.rotation.x*.5;
-    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.025:0);
+    leg.rotation.x=-.22+gait*.08;
+    shin.rotation.x=.18;
+    foot.rotation.x=-.08;
+    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.015:0);
   });
   arms.forEach(({shoulder,elbow,wrist,side})=>{
-    shoulder.rotation.x=moving?-gait*.32:Math.sin(walkPhase*.5)*.035;
-    shoulder.rotation.z=side*.12+(moving?gait*.08:0);
-    elbow.rotation.x=moving?Math.max(0,gait*.4):-.12;
+    shoulder.rotation.x=-.2+(moving?-gait*.08:Math.sin(walkPhase*.5)*.025);
+    shoulder.rotation.z=side*.12+(moving?gait*.04:0);
+    elbow.rotation.x=-.18;
     wrist.rotation.x=-.08;
   });
-  torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
-  torso.rotation.z=moving?input.x*.06:0;
+  torso.position.y=Math.sin(clock.elapsedTime*2.2)*.08;
+  torso.rotation.z=moving?input.x*.035:0;
   bodyRoot.rotation.y=0;
-  setEnergy(energy+dt*(moving?2.2:6));
+  setEnergy(energy+dt*(moving?-1.8:1.2));
   interactCooldown=Math.max(0,interactCooldown-dt);
   if(scanTimer>0)scanTimer-=dt;
   marketTerminal.rotation.y=Math.sin(clock.elapsedTime*.35)*.025;
-  const marketNear=mech.position.distanceTo(marketTerminal.position)<9;
+  const marketNear=mech.position.distanceTo(marketTerminal.position)<14;
   const marketButton=document.querySelector('.market-button');
   marketButton.classList.toggle('nearby',marketNear);
   marketButton.title=marketNear?'Access Elysium Token Observatory':'Move closer to the Token Observatory';
   beaconGroup.rotation.y+=dt*.25;
+  asteroidRoute.forEach((rock,index)=>{const marker=rock;});
   beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
   pickups.forEach(p=>{
     if(!p.active)return;
@@ -498,7 +526,7 @@ function updateMech(dt){
       p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
     }
   });
-  posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
+  posEl.textContent='FLIGHT · X '+Math.round(mech.position.x)+' Y '+Math.round(mech.position.y)+' Z '+Math.round(mech.position.z);
   healthFill.style.width=health+'%';
 }
 
@@ -506,7 +534,7 @@ function updateCamera(dt){
   const target=mech.position.clone().add(new THREE.Vector3(0,3.8,0));
   const horizontal=Math.cos(cameraPitch)*cameraDistance;
   desiredCamera.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance+2,target.z+Math.cos(cameraYaw)*horizontal);
-  camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
+  desiredCamera.y+=Math.max(0,mech.position.y-6)*.25;camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
   cameraTarget.copy(target);camera.lookAt(cameraTarget);
   // Keep the planet and orbital structures in the view as the camera moves.
   stars.rotation.y+=dt*.0015;
@@ -523,7 +551,7 @@ function animate(){
   updateMech(dt);updateCamera(dt);
   renderer.render(scene,camera);
 }
-cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?19:16;
 
 mech.rotation.y=Math.PI;
 updateCamera(1/60);animate();

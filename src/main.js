@@ -349,17 +349,17 @@ function tokenField(token,keys){for(const key of keys){if(token&&token[key]!==un
 function renderElysiumTokens(payload){
   let rows=Array.isArray(payload)?payload:(payload.tokens||payload.items||payload.rows||payload.result?.tokens||payload.data?.tokens||payload.data||payload.result||[]);
   if(!Array.isArray(rows)&&rows&&typeof rows==='object')rows=Object.values(rows);
-  if(!Array.isArray(rows)||!rows.length){tokenRows.innerHTML='<tr><td colspan="5" class="token-empty">NO TOKEN RECORDS RETURNED. OPEN EXPLORER FOR THE FULL LIST.</td></tr>';return;}
+  if(!Array.isArray(rows)||!rows.length){tokenRows.innerHTML='<tr><td colspan="6" class="token-empty">NO TOKEN RECORDS RETURNED. OPEN EXPLORER FOR THE FULL LIST.</td></tr>';return;}
   tokenRows.replaceChildren();
   rows.slice(0,30).forEach(token=>{
     const name=String(tokenField(token,['name','token_name','title'])||'Unknown token');
     const symbol=String(tokenField(token,['symbol','ticker'])||'TOKEN');
-    const address=String(tokenField(token,['address','contract_address','token_address','hash'])||'');
+    const address=String(tokenField(token,['address','address_hash','contract_address','contract_address_hash','token_address','hash'])||'');
     const price=tokenField(token,['price_usd','priceUsd','usd_price','price']);
     const changeValue=tokenField(token,['change_24h','price_change_24h','change24h','change']);
     const change=changeValue===null?NaN:Number(changeValue);
     const mcap=tokenField(token,['mcap','market_cap','marketCap','marketcap']);
-    const holders=tokenField(token,['holders','holder_count','holders_count']);
+    const volume=tokenField(token,['vol','volume_24h','volume24h','volume']);\n    const holders=tokenField(token,['holders','holder_count','holders_count']);
     const tr=document.createElement('tr');
     const asset=document.createElement('td');asset.className='token-asset';
     const symbolEl=document.createElement('b');symbolEl.textContent=symbol.slice(0,18);
@@ -370,7 +370,7 @@ function renderElysiumTokens(payload){
     const mcapEl=document.createElement('td');mcapEl.textContent=formatMarketNumber(mcap);
     const holdersEl=document.createElement('td');holdersEl.textContent=holders===null?'—':Number(holders).toLocaleString('en-US');
     tr.append(asset,priceEl,changeEl,mcapEl,holdersEl);
-    if(address){tr.classList.add('token-clickable');tr.tabIndex=0;tr.setAttribute('role','link');tr.addEventListener('click',()=>window.open('https://elyscan.fun/token/'+encodeURIComponent(address),'_blank','noopener'));tr.addEventListener('keydown',e=>{if(e.key==='Enter')window.open('https://elyscan.fun/token/'+encodeURIComponent(address),'_blank','noopener');});}
+    if(address){tr.classList.add('token-clickable');tr.tabIndex=0;tr.setAttribute('role','link');tr.addEventListener('click',()=>window.open('https://explorer.elysiumchain.tech/token/'+encodeURIComponent(address),'_blank','noopener'));tr.addEventListener('keydown',e=>{if(e.key==='Enter')window.open('https://elyscan.fun/token/'+encodeURIComponent(address),'_blank','noopener');});}
     tokenRows.append(tr);
   });
 }

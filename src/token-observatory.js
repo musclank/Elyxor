@@ -26,7 +26,21 @@ function renderTokens(data){
   const b=document.createElement('b'),small=document.createElement('small');b.textContent=symbol.slice(0,18);small.textContent=name.slice(0,30);asset.append(b,small);
   const vals=[tokenPrice(price),Number.isFinite(change)?(change>0?'+':'')+change.toFixed(2)+'%':'—',marketNumber(field(t,['mcap','market_cap','marketCap','marketcap'])),marketNumber(field(t,['vol','volume_24h','volume24h','volume'])),field(t,['holders','holder_count','holders_count'])===null?'—':Number(field(t,['holders','holder_count','holders_count'])).toLocaleString('en-US')];
   tr.append(asset);vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1&&Number.isFinite(change))td.className=change>=0?'positive':'negative';tr.append(td);});
-  if(address){tr.className='token-clickable';tr.tabIndex=0;tr.addEventListener('click',()=>window.open('https://explorer.elysiumchain.tech/token/'+encodeURIComponent(address),'_blank','noopener'));}rowsEl.append(tr);
+  if(address){
+   tr.className='token-clickable';
+   tr.setAttribute('aria-label','Open '+name+' token on Elysium Explorer');
+   const link=document.createElement('a');
+   link.className='token-row-link';
+   link.href='https://explorer.elysiumchain.tech/token/'+encodeURIComponent(address);
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   link.setAttribute('aria-label','View '+name+' token on Elysium Explorer');
+   link.textContent='↗';
+   const action=document.createElement('td');action.className='token-open-cell';action.append(link);tr.append(action);
+   tr.querySelector('.token-asset').style.cursor='pointer';
+   tr.querySelector('.token-asset').addEventListener('click',()=>link.click());
+  }
+  rowsEl.append(tr);
  });
 }
 async function loadTokens(){

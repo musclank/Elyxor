@@ -15,8 +15,8 @@ const joyKnob = document.querySelector('#joy-knob');
 const cameraTouch = document.querySelector('#camera-touch');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x03050e);
-scene.fog = new THREE.FogExp2(0x070b1b, 0.0021);
+scene.background = new THREE.Color(0x243b65);
+scene.fog = new THREE.FogExp2(0x526b91, 0.00075);
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 1600);
 camera.position.set(0, 7, 15);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -24,22 +24,22 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.22;
+renderer.toneMappingExposure = 1.65;
 host.appendChild(renderer.domElement);
 
-const hemi = new THREE.HemisphereLight(0x9baaff, 0x090d20, 1.8);
+const hemi = new THREE.HemisphereLight(0xd7e8ff, 0x46536b, 3.2);
 scene.add(hemi);
-const keyLight = new THREE.DirectionalLight(0xc4d6ff, 3.1);
+const keyLight = new THREE.DirectionalLight(0xfff1d6, 5.2);
 keyLight.position.set(-14, 28, 12); scene.add(keyLight);
-const violetLight = new THREE.PointLight(0x8a36ff, 95, 90, 2);
+const violetLight = new THREE.PointLight(0x8a36ff, 120, 110, 2);
 violetLight.position.set(10, 8, -14); scene.add(violetLight);
-const cyanLight = new THREE.PointLight(0x28bfff, 70, 75, 2);
+const cyanLight = new THREE.PointLight(0x28bfff, 115, 95, 2);
 cyanLight.position.set(-18, 7, 6); scene.add(cyanLight);
 
 const mat = (color, metalness=0.65, roughness=0.28, emissive=0x000000, intensity=0) => new THREE.MeshStandardMaterial({color, metalness, roughness, emissive, emissiveIntensity:intensity});
 const armor = mat(0x252a3a, .88, .26);
 const armorLight = mat(0x697184, .82, .24);
-const armorDark = mat(0x0b1020, .78, .35);
+const armorDark = mat(0x30394b, .68, .42);
 const purple = mat(0x5b21b6, .75, .25, 0x6d28d9, 1.35);
 const glow = new THREE.MeshStandardMaterial({color:0x9feaff, emissive:0x28bfff, emissiveIntensity:3, metalness:.25, roughness:.16});
 const violetGlow = new THREE.MeshStandardMaterial({color:0xd8b4fe, emissive:0x9333ea, emissiveIntensity:3.2, metalness:.3, roughness:.2});
@@ -240,8 +240,8 @@ const beaconBeam=addMesh(beaconGroup,new THREE.CylinderGeometry(.08,.7,7,16,1,tr
 
 
 /* Elysium Token Observatory — physical market terminal in the orbital facility. */
-const marketTerminal=new THREE.Group();scene.add(marketTerminal);marketTerminal.position.set(-7,0,-2);
-marketTerminal.scale.set(1.35,1.3,1.2);
+const marketTerminal=new THREE.Group();scene.add(marketTerminal);marketTerminal.position.set(0,0,-5);
+marketTerminal.scale.set(1.55,1.45,1.35);
 box(marketTerminal,[3.2,3.1,1.65],armorDark,[0,1.55,0]);
 box(marketTerminal,[3.45,.22,1.85],armorLight,[0,3.18,0]);
 box(marketTerminal,[.24,3.6,.25],trimMat,[-1.72,1.75,.1]);
@@ -323,7 +323,7 @@ function doInteract(){
 function doScan(){scanTimer=1.2;showToast(mech.position.distanceTo(beaconGroup.position)<15?'SCAN COMPLETE · SERVICE CONSOLE IDENTIFIED':'SCAN COMPLETE · NO SERVICE ISSUE NEARBY');}
 function doDock(){if(mech.position.distanceTo(landingPad.position)<9){setEnergy(100);health=100;showToast('CHARGING DOCK · FRAME RECHARGED');}else showToast('RETURN TO THE CENTRAL CHARGING PAD');}
 function openTokenTerminal(){
-  if(mech.position.distanceTo(marketTerminal.position)<12){
+  if(mech.position.distanceTo(marketTerminal.position)<14){
     const panel=document.querySelector('#token-terminal');panel.classList.add('open');panel.setAttribute('aria-hidden','false');loadElysiumTokens();
     if(tokenRefreshTimer)clearInterval(tokenRefreshTimer);tokenRefreshTimer=setInterval(loadElysiumTokens,30000);
   }else showToast('APPROACH THE ELYSIUM TOKEN OBSERVATORY');

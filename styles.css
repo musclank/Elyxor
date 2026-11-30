@@ -164,3 +164,55 @@ body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;touch-action:
 html,body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch}
 body{position:relative;overscroll-behavior-y:auto}
 .product-page{overflow:visible;min-height:100%;touch-action:pan-y!important}
+
+
+/* Lightweight animated ELYXOR market-trading bot hero */
+.trading-bot-art{background:radial-gradient(ellipse at 50% 48%,#293b62 0%,#17213c 42%,#0b1020 82%);color:#e8f7ff;isolation:isolate}
+.trading-grid{position:absolute;inset:0;opacity:.32;background-image:linear-gradient(#5c8ca522 1px,transparent 1px),linear-gradient(90deg,#5c8ca522 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(#000,transparent 90%)}
+.trade-topline,.trade-bottomline{position:absolute;left:6%;right:6%;display:flex;justify-content:space-between;align-items:center;font:600 8px var(--font-tech);letter-spacing:.12em;color:#9ebbd4;z-index:4}
+.trade-topline{top:5%}.trade-bottomline{bottom:5%}
+.trade-live-dot,.trade-status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#57f5b6;box-shadow:0 0 10px #57f5b6;margin-right:6px}
+.trade-chart-panel{position:absolute;left:7%;right:7%;top:14%;height:32%;border:1px solid #4e739c66;background:linear-gradient(135deg,#101b30d9,#182943b8);padding:10px 11px 7px;z-index:1;box-shadow:0 8px 25px #02071355}
+.chart-title{display:flex;justify-content:space-between;align-items:center;font:700 9px var(--font-tech);letter-spacing:.05em;color:#d8ebff}
+.chart-title span{color:#59f4b4}.chart-title span i{font-style:normal;font-size:8px}
+.chart-candles{position:absolute;left:10px;right:10px;top:30px;bottom:19px;display:flex;align-items:flex-end;justify-content:space-around;background:repeating-linear-gradient(0deg,transparent 0 20px,#6d91b21c 21px 22px)}
+.chart-candles i{position:relative;display:block;width:4.4%;height:var(--h);margin-bottom:var(--y);background:#56e8b2;animation:candlePulse 2.4s ease-in-out infinite alternate;animation-delay:calc(var(--h)*-1)}
+.chart-candles i:before{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;width:1px;background:inherit;transform:translateX(-50%);opacity:.85}
+.chart-candles i:nth-child(3n){background:#ff7c9a}.chart-candles i:nth-child(4n){animation-delay:-1.2s}
+.chart-axis{position:absolute;bottom:4px;left:10px;right:10px;display:flex;justify-content:space-between;font:6px var(--font-tech);color:#6e8ca9}
+.trade-bot-stage{position:absolute;left:0;right:0;top:38%;bottom:10%;display:flex;justify-content:center;align-items:center;z-index:2}
+.bot-aura{position:absolute;width:44%;height:72%;border-radius:50%;background:radial-gradient(ellipse,#56d8ff22,transparent 68%);animation:botAura 3.2s ease-in-out infinite}
+.bot-shadow{position:absolute;bottom:4%;width:34%;height:8%;border-radius:50%;background:#02071388;filter:blur(7px)}
+.trade-bot{position:relative;width:30%;height:82%;min-width:94px;max-width:155px;display:flex;flex-direction:column;align-items:center;animation:botFloat 3.8s ease-in-out infinite;filter:drop-shadow(0 8px 14px #0005)}
+.bot-antenna{position:relative;width:4px;height:10%;background:#7b9fc2;z-index:3}.bot-antenna i{position:absolute;left:50%;top:-5px;width:8px;height:8px;border-radius:50%;background:#72f4ff;box-shadow:0 0 13px #72f4ff;transform:translateX(-50%);animation:antennaBlink 1.8s infinite}
+.bot-head{position:relative;width:74%;height:29%;border:2px solid #a8c4dd;border-radius:18px 18px 13px 13px;background:linear-gradient(145deg,#d7e7f4 0%,#8ea8c5 45%,#526984 100%);box-shadow:inset 0 4px 0 #fff6,0 0 0 4px #263b55}
+.bot-ear{position:absolute;top:26%;width:11%;height:42%;background:#68dfff;border:2px solid #c3f6ff;box-shadow:0 0 10px #56d8ff88}.ear-left{left:-12%}.ear-right{right:-12%}
+.bot-face{position:absolute;inset:18% 12%;border-radius:8px;background:#101c32;border:1px solid #5d8db1;display:flex;justify-content:center;align-items:center;gap:17%;overflow:hidden}
+.bot-eye{width:16%;height:28%;border-radius:3px;background:#77f7ff;box-shadow:0 0 12px #66f4ff;animation:eyeScan 4s ease-in-out infinite}
+.bot-mouth{position:absolute;bottom:17%;width:24%;height:2px;background:#82e9ff;box-shadow:0 0 5px #82e9ff}
+.bot-neck{height:5%;width:23%;background:#607b9b;border-left:2px solid #b6cde2;border-right:2px solid #b6cde2}
+.bot-body{position:relative;width:65%;height:32%;border:2px solid #a9c5dd;border-radius:10px 10px 7px 7px;background:linear-gradient(145deg,#c7d9e8,#728ba8 60%,#435a78);box-shadow:inset 0 4px 0 #fff5}
+.bot-chest-screen{position:absolute;left:18%;right:18%;top:17%;height:45%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#0d1c30;border:1px solid #6d9ebc;color:#6cf4ff;font:700 8px var(--font-tech);box-shadow:0 0 10px #4bdcff33}
+.bot-chest-screen i{width:70%;height:2px;background:linear-gradient(90deg,#58e9ff,#69f5b2);animation:screenPulse 1.6s infinite alternate}
+.bot-chest-screen b{font-size:5px;letter-spacing:.12em;color:#b8d8ed}
+.bot-core{position:absolute;bottom:8%;left:50%;width:17%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:#59e9ff;box-shadow:0 0 11px #59e9ff,inset 0 0 4px white}
+.bot-arm{position:absolute;top:43%;width:19%;height:28%;border:2px solid #a4bdd6;background:linear-gradient(90deg,#718ba8,#c2d4e5);border-radius:8px;transform-origin:top center}
+.bot-arm i{position:absolute;bottom:-17%;left:12%;width:76%;height:22%;background:#5e7896;border:1px solid #b3cce2;border-radius:3px}
+.arm-left{left:5%;transform:rotate(17deg);animation:armLeft 3.8s ease-in-out infinite}.arm-right{right:5%;transform:rotate(-17deg);animation:armRight 3.8s ease-in-out infinite}
+.bot-leg{position:absolute;top:76%;width:18%;height:18%;border:2px solid #9db7d0;background:linear-gradient(90deg,#647e9b,#c0d2e3);border-radius:4px 4px 7px 7px}
+.leg-left{left:31%}.leg-right{right:31%}
+.bot-data{position:absolute;top:53%;display:flex;flex-direction:column;gap:5px;padding:8px 9px;background:#0b192ad9;border:1px solid #426c8c;color:#8eb6d2;font:600 7px var(--font-tech);letter-spacing:.06em;z-index:3;animation:dataDrift 4s ease-in-out infinite}
+.bot-data b{font:700 12px var(--font-tech);color:#66f4bb}.bot-data>i{height:2px;width:100%;background:linear-gradient(90deg,#5debb5,transparent)}
+.data-left{left:5%}.data-right{right:5%;animation-delay:-2s}
+.art-caption{z-index:4}.art-caption span{color:#7feaff}.art-caption b{color:#eff9ff}.art-side-label{color:#7fb5d8}
+@keyframes botFloat{0%,100%{transform:translateY(1px) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@keyframes botAura{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes antennaBlink{0%,70%,100%{opacity:1}80%{opacity:.3}}
+@keyframes eyeScan{0%,42%,48%,100%{transform:scaleY(1)}45%{transform:scaleY(.18)}}
+@keyframes screenPulse{from{opacity:.55;transform:scaleX(.75)}to{opacity:1;transform:scaleX(1)}}
+@keyframes armLeft{0%,100%{transform:rotate(17deg)}50%{transform:rotate(27deg)}}
+@keyframes armRight{0%,100%{transform:rotate(-17deg)}50%{transform:rotate(-27deg)}}
+@keyframes dataDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes candlePulse{from{opacity:.68}to{opacity:1}}
+@media(max-width:560px){.trade-chart-panel{top:14%;height:30%;padding:8px}.trade-bot-stage{top:37%;bottom:11%}.trade-bot{width:32%;min-width:82px}.bot-data{padding:6px;font-size:6px;top:57%}.bot-data b{font-size:10px}.trade-topline,.trade-bottomline{font-size:6px}.chart-title{font-size:7px}.art-caption{bottom:7%}}
+@media(prefers-reduced-motion:reduce){.trading-bot-art *{animation:none!important;transition:none!important}}

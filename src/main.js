@@ -359,7 +359,8 @@ function renderElysiumTokens(payload){
     const changeValue=tokenField(token,['change_24h','price_change_24h','change24h','change']);
     const change=changeValue===null?NaN:Number(changeValue);
     const mcap=tokenField(token,['mcap','market_cap','marketCap','marketcap']);
-    const volume=tokenField(token,['vol','volume_24h','volume24h','volume']);\n    const holders=tokenField(token,['holders','holder_count','holders_count']);
+    const volume=tokenField(token,['vol','volume_24h','volume24h','volume']);
+    const holders=tokenField(token,['holders','holder_count','holders_count']);
     const tr=document.createElement('tr');
     const asset=document.createElement('td');asset.className='token-asset';
     const symbolEl=document.createElement('b');symbolEl.textContent=symbol.slice(0,18);
@@ -368,9 +369,10 @@ function renderElysiumTokens(payload){
     const priceEl=document.createElement('td');priceEl.textContent=formatTokenPrice(price);
     const changeEl=document.createElement('td');changeEl.textContent=Number.isFinite(change)?(change>0?'+':'')+change.toFixed(2)+'%':'—';if(Number.isFinite(change))changeEl.className=change>=0?'positive':'negative';
     const mcapEl=document.createElement('td');mcapEl.textContent=formatMarketNumber(mcap);
+    const volumeEl=document.createElement('td');volumeEl.textContent=formatMarketNumber(volume);
     const holdersEl=document.createElement('td');holdersEl.textContent=holders===null?'—':Number(holders).toLocaleString('en-US');
-    tr.append(asset,priceEl,changeEl,mcapEl,holdersEl);
-    if(address){tr.classList.add('token-clickable');tr.tabIndex=0;tr.setAttribute('role','link');tr.addEventListener('click',()=>window.open('https://explorer.elysiumchain.tech/token/'+encodeURIComponent(address),'_blank','noopener'));tr.addEventListener('keydown',e=>{if(e.key==='Enter')window.open('https://elyscan.fun/token/'+encodeURIComponent(address),'_blank','noopener');});}
+    tr.append(asset,priceEl,changeEl,mcapEl,volumeEl,holdersEl);
+    if(address){tr.classList.add('token-clickable');tr.tabIndex=0;tr.setAttribute('role','link');tr.addEventListener('click',()=>window.open('https://explorer.elysiumchain.tech/token/'+encodeURIComponent(address),'_blank','noopener'));tr.addEventListener('keydown',e=>{if(e.key==='Enter')window.open('https://explorer.elysiumchain.tech/token/'+encodeURIComponent(address),'_blank','noopener');});}
     tokenRows.append(tr);
   });
 }

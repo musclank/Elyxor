@@ -317,9 +317,10 @@ function doDock(){if(mech.position.distanceTo(landingPad.position)<9){setEnergy(
 function openTokenTerminal(){
   if(mech.position.distanceTo(marketTerminal.position)<9){
     const panel=document.querySelector('#token-terminal');panel.classList.add('open');panel.setAttribute('aria-hidden','false');loadElysiumTokens();
+    if(tokenRefreshTimer)clearInterval(tokenRefreshTimer);tokenRefreshTimer=setInterval(loadElysiumTokens,30000);
   }else showToast('APPROACH THE ELYSIUM TOKEN OBSERVATORY');
 }
-function closeTokenTerminal(){const panel=document.querySelector('#token-terminal');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');}
+function closeTokenTerminal(){const panel=document.querySelector('#token-terminal');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');if(tokenRefreshTimer){clearInterval(tokenRefreshTimer);tokenRefreshTimer=null;}}
 function action(name){if(name==='interact')doInteract();else if(name==='scan')doScan();else if(name==='dock')doDock();else if(name==='market')openTokenTerminal();}
 document.querySelectorAll('[data-action]').forEach(btn=>{
   btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.classList.add('active');action(btn.dataset.action);});
@@ -328,6 +329,7 @@ document.querySelectorAll('[data-action]').forEach(btn=>{
 
 
 const tokenRows=document.querySelector('#token-rows');
+let tokenRefreshTimer=null;
 const tokenUpdated=document.querySelector('#token-updated');
 const tokenFeedStatus=document.querySelector('#token-feed-status');
 function formatMarketNumber(value){
@@ -428,6 +430,7 @@ renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.
 
 // Keep orientation relative to the camera's horizontal view.
 function getInput(){
+  if(document.querySelector('#token-terminal').classList.contains('open'))return new THREE.Vector2();
   let x=joyVector.x,z=joyVector.y;
   if(keys.has('a')||keys.has('arrowleft'))x-=1;
   if(keys.has('d')||keys.has('arrowright'))x+=1;

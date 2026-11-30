@@ -239,12 +239,13 @@ sphere(beaconGroup,.65,glow,[0,4.05,0]);
 const beaconBeam=addMesh(beaconGroup,new THREE.CylinderGeometry(.08,.7,7,16,1,true),new THREE.MeshBasicMaterial({color:0x8b5cf6,transparent:true,opacity:.12,side:THREE.DoubleSide}),[0,6.8,0]);
 
 // Worker service station and maintenance equipment.
-// Collectible energy shards.
+// Scattered maintenance supply crates for the worker frame.
 const pickups=[];
 for(let i=0;i<14;i++){
   const g=new THREE.Group();scene.add(g);
-  const shard=addMesh(g,new THREE.OctahedronGeometry(.65,0),violetGlow,[0,0,0],[0,0,0],[.8,1.35,.8]);
-  torus(g,.9,.035,glow,[0,0,0],[Math.PI/2,0,0]);
+  box(g,[.9,.9,.9],armorLight,[0,0,0]);
+  box(g,[1.02,.14,1.02],trimMat,[0,-.26,0]);
+  box(g,[.14,.72,1.04],glow,[0,0,0]);
   g.position.set((Math.random()-.5)*72,.9,(Math.random()-.5)*72);
   if(g.position.length()<12)g.position.x+=18;
   pickups.push({group:g,active:true});

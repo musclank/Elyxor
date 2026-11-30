@@ -28,17 +28,14 @@ function renderTokens(data){
   tr.append(asset);vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1&&Number.isFinite(change))td.className=change>=0?'positive':'negative';tr.append(td);});
   if(address){
    tr.className='token-clickable';
-   tr.setAttribute('aria-label','Open '+name+' token on Elysium Explorer');
    const link=document.createElement('a');
    link.className='token-row-link';
    link.href='https://explorer.elysiumchain.tech/token/'+encodeURIComponent(address);
    link.target='_blank';
    link.rel='noopener noreferrer';
    link.setAttribute('aria-label','View '+name+' token on Elysium Explorer');
-   link.textContent='↗';
-   const action=document.createElement('td');action.className='token-open-cell';action.append(link);tr.append(action);
-   tr.querySelector('.token-asset').style.cursor='pointer';
-   tr.querySelector('.token-asset').addEventListener('click',()=>link.click());
+   link.append(b,small);
+   asset.replaceChildren(link);
   }
   rowsEl.append(tr);
  });

@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050711">
-  <meta name="description" content="ELYXOR — A bright Elysium orbital robotics laboratory.">
-  <meta property="og:title" content="ELYXOR — Elysium Space Lab">
-  <meta property="og:description" content="Explore the Elysium space lab, pilot the worker frame, and access live token markets.">
+  <meta name="description" content="ELYXOR — A retro low-poly orbital adventure inspired by classic 32-bit games.">
+  <meta property="og:title" content="ELYXOR — Retro Orbital Adventure">
+  <meta property="og:description" content="Explore a low-poly orbital frontier, pilot the worker frame, and discover Elysium tokens.">
   <meta property="og:type" content="website">
   <title>ELYXOR — Elysium Space Lab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,23 +19,23 @@
   </script>
 </head>
 <body>
-  <main id="game-shell" aria-label="ELYXOR Elysium orbital robotics laboratory">
-    <div id="scene" aria-label="Interactive 3D Elysium space laboratory"></div>
+  <main id="game-shell" aria-label="ELYXOR retro orbital adventure">
+    <div id="scene" aria-label="Interactive retro 3D orbital game"></div>
     <div class="scene-vignette" aria-hidden="true"></div>
     <header class="top-hud">
       <a class="brand" href="./" aria-label="ELYXOR home">
         <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span class="brand-copy"><strong>ELYXOR</strong><small>ELYSIUM SPACE LAB.</small></span>
+        <span class="brand-copy"><strong>ELYXOR</strong><small>32-BIT ORBITAL ADVENTURE.</small></span>
       </a>
-      <div class="work-panel"><div class="work-line"><span>LAB SYSTEMS</span><b id="task-count">0 / 5</b></div><div class="work-track"><i id="task-fill"></i></div></div>
+      <div class="work-panel"><div class="work-line"><span>MISSION DATA</span><b id="task-count">0 / 5</b></div><div class="work-track"><i id="task-fill"></i></div></div>
       <button class="menu-button" id="menu-toggle" aria-label="Open menu"><span></span><span></span><span></span></button>
     </header>
 
     <section class="mission-card">
-      <div class="eyebrow"><i class="live-dot"></i> ELYSIUM SPACE LAB</div>
-      <h1>SPACE LAB<br><em>WORKER FRAME.</em></h1>
-      <p>Pilot the worker frame inside a bright orbital research facility.</p>
-      <div class="mission-meta"><span>ELYSIUM RESEARCH</span><span>·</span><span>MECH BAY</span></div>
+      <div class="eyebrow"><i class="live-dot"></i> ORBITAL FRONTIER</div>
+      <h1>ORBITAL<br><em>FRONTIER.</em></h1>
+      <p>Explore the alien frontier in a classic low-poly sci-fi adventure.</p>
+      <div class="mission-meta"><span>SECTOR 01</span><span>·</span><span>ASTEROID FIELD</span></div>
     </section>
 
     <div class="radar" aria-label="Radar"><div class="radar-ring ring-a"></div><div class="radar-ring ring-b"></div><div class="radar-sweep"></div><i class="radar-player"></i><span>N</span><span>E</span><span>S</span><span>W</span></div>
@@ -60,7 +60,7 @@
       <div class="camera-touch" id="camera-touch" aria-label="Drag to rotate camera"></div>
     </div>
 
-    <footer class="bottom-hud"><span><i class="live-dot"></i> SPACE LAB SYSTEMS ONLINE</span><span id="position-readout">X 000 · Z 000</span><span>ELYXOR WORKER FRAME <b>0.2</b></span></footer>
+    <footer class="bottom-hud"><span><i class="live-dot"></i> MISSION SYSTEMS ONLINE</span><span id="position-readout">X 000 · Z 000</span><span>ELYXOR WORKER FRAME <b>0.2</b></span></footer>
 
     <section class="token-terminal" id="token-terminal" aria-hidden="true">
       <div class="terminal-window">
@@ -74,7 +74,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="menu-overlay" id="menu-overlay" aria-hidden="true"><div class="menu-panel"><button class="close-menu" id="menu-close" aria-label="Close menu">×</button><div class="eyebrow">WORKER SYSTEM</div><h2>SERVICE<br><em>PAUSED</em></h2><p>Worker frame is standing by.</p><button class="primary-button" id="resume-button">RESUME SHIFT</button><div class="menu-note">ELYXOR · ENTER THE UNKNOWN</div></div></div>
-    <div class="loading-screen" id="loading-screen"><div class="loading-logo">ELYXOR</div><div class="loading-sub">INITIALIZING ELYSIUM LAB</div><div class="loading-bar"><i></i></div></div>
+    <div class="loading-screen" id="loading-screen"><div class="loading-logo">ELYXOR</div><div class="loading-sub">LOADING 32-BIT WORLD</div><div class="loading-bar"><i></i></div></div>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>

@@ -374,7 +374,8 @@ function updateMech(dt){
   if(moving){
     mech.position.addScaledVector(moveVec,speed*dt);
     const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
-    mech.rotation.y=THREE.MathUtils.dampAngle(mech.rotation.y,desiredYaw,10,dt);
+    const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
   }
   mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
   mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);

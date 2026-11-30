@@ -243,3 +243,5 @@ body{position:relative;overscroll-behavior-y:auto}
 .trading-bot-art .trade-bot-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:transparent}
 .trading-bot-art .trading-bot-gif{width:clamp(150px,58%,300px);height:auto;max-height:90%;object-fit:contain;filter:none}
 @media(max-width:560px){.trading-bot-art .trading-bot-gif{width:72%;max-height:90%}}
+
+.product-gallery-thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}

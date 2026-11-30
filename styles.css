@@ -154,3 +154,7 @@ body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;touch-action:
 .product-footer>span,.product-footer>a:last-child{font:600 9px var(--font-tech);letter-spacing:.12em;color:#6f6875;text-decoration:none}
 @media(max-width:900px){.product-hero{grid-template-columns:1fr;max-width:680px;padding-top:38px;gap:38px}.product-art{aspect-ratio:1.1}.product-info h2{font-size:clamp(30px,7vw,46px)}.product-story{grid-template-columns:1fr;gap:24px}.product-feature-grid{grid-template-columns:1fr 1fr}.feature-wide{grid-column:1/-1}.product-nav-links{gap:16px}}
 @media(max-width:560px){#game-shell{min-height:560px;height:86svh}.product-announce{padding:0 4%;font-size:7px;letter-spacing:.08em}.product-nav{height:66px;padding:0 4%}.product-wordmark{font-size:20px}.product-nav-links{display:none}.product-nav-cta{font-size:8px;padding:11px 12px;gap:10px}.product-hero{padding:28px 5% 54px;gap:28px}.product-gallery-thumbs{gap:7px}.art-thumb{height:74px;padding:8px}.art-thumb b{font-size:7px}.product-lead{font-size:19px}.product-copy{font-size:15px}.product-story{padding:52px 6%}.product-story>p{font-size:16px}.product-feature-grid{padding:42px 5%;grid-template-columns:1fr;gap:10px}.feature-wide{grid-column:auto}.feature-card{min-height:230px}.feature-pixel-art{height:140px}.product-footer{padding:24px 5%;flex-wrap:wrap}.product-footer>span{display:none}}
+
+/* Remove the 3D game arena from the public page while retaining its token data handlers. */
+#game-shell{display:none!important}
+.product-nav-cta{font:700 10px var(--font-tech);cursor:pointer}

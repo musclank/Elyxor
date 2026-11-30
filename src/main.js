@@ -15,8 +15,8 @@ const joyKnob = document.querySelector('#joy-knob');
 const cameraTouch = document.querySelector('#camera-touch');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x243b65);
-scene.fog = new THREE.FogExp2(0x526b91, 0.00075);
+scene.background = new THREE.Color(0x9db9d8);
+scene.fog = new THREE.FogExp2(0x9ab6d4, 0.00045);
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 1600);
 camera.position.set(0, 7, 15);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -24,27 +24,27 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.65;
+renderer.toneMappingExposure = 1.9;
 host.appendChild(renderer.domElement);
 
-const hemi = new THREE.HemisphereLight(0xd7e8ff, 0x46536b, 3.2);
+const hemi = new THREE.HemisphereLight(0xeaf7ff, 0x647b9b, 4.4);
 scene.add(hemi);
-const keyLight = new THREE.DirectionalLight(0xfff1d6, 5.2);
+const keyLight = new THREE.DirectionalLight(0xffffff, 6.8);
 keyLight.position.set(-14, 28, 12); scene.add(keyLight);
-const violetLight = new THREE.PointLight(0x8a36ff, 120, 110, 2);
+const violetLight = new THREE.PointLight(0x8b5cf6, 155, 130, 2);
 violetLight.position.set(10, 8, -14); scene.add(violetLight);
-const cyanLight = new THREE.PointLight(0x28bfff, 115, 95, 2);
+const cyanLight = new THREE.PointLight(0x38caff, 145, 115, 2);
 cyanLight.position.set(-18, 7, 6); scene.add(cyanLight);
 
 const mat = (color, metalness=0.65, roughness=0.28, emissive=0x000000, intensity=0) => new THREE.MeshStandardMaterial({color, metalness, roughness, emissive, emissiveIntensity:intensity});
-const armor = mat(0x252a3a, .88, .26);
-const armorLight = mat(0x697184, .82, .24);
-const armorDark = mat(0x30394b, .68, .42);
-const purple = mat(0x5b21b6, .75, .25, 0x6d28d9, 1.35);
+const armor = mat(0x596b84, .82, .24);
+const armorLight = mat(0xc4d6e9, .78, .2);
+const armorDark = mat(0x344d70, .72, .32);
+const purple = mat(0x7550c9, .72, .22, 0x6d28d9, 1.5);
 const glow = new THREE.MeshStandardMaterial({color:0x9feaff, emissive:0x28bfff, emissiveIntensity:3, metalness:.25, roughness:.16});
 const violetGlow = new THREE.MeshStandardMaterial({color:0xd8b4fe, emissive:0x9333ea, emissiveIntensity:3.2, metalness:.3, roughness:.2});
-const floorMat = mat(0x101727, .78, .42);
-const trimMat = mat(0x343d56, .82, .3, 0x111c3c, .3);
+const floorMat = mat(0x8ca5c3, .72, .34);
+const trimMat = mat(0x3d5b82, .8, .25, 0x254b8b, .45);
 
 function addMesh(parent, geometry, material, position, rotation, scale) {
   const mesh = new THREE.Mesh(geometry, material);
@@ -88,7 +88,7 @@ const stars = new THREE.Points(starGeo,new THREE.PointsMaterial({size:1.35,verte
 scene.add(stars);
 
 // Distant planetary body with procedural cloud bands and glowing atmosphere.
-const planetGroup = new THREE.Group(); scene.add(planetGroup); planetGroup.position.set(-88,34,-230);
+const planetGroup = new THREE.Group(); scene.add(planetGroup); planetGroup.position.set(-34,34,-230);
 const planetCanvas = document.createElement('canvas'); planetCanvas.width=1024; planetCanvas.height=512;
 const pctx=planetCanvas.getContext('2d');
 const pg=pctx.createLinearGradient(0,0,1024,512);
@@ -109,7 +109,7 @@ for(let i=0;i<20;i++){
 }
 
 // Orbital station and distant ring structure.
-const station=new THREE.Group();scene.add(station);station.position.set(105,28,-125);station.rotation.z=.32;
+const station=new THREE.Group();scene.add(station);station.position.set(38,24,-145);station.rotation.z=.32;
 cylinder(station,8,11,44,armorDark,[0,0,0],[Math.PI/2,0,0],32);
 torus(station,26,2.2,armorLight,[0,0,0],[Math.PI/2,0,0]);
 torus(station,28.4,.55,violetGlow,[0,0,0],[Math.PI/2,0,0]);
@@ -123,9 +123,9 @@ const asteroidRocks=[];
 const asteroidRoute=[];
 const asteroidMarkers=[];
 const routeCoords=[
-  [0,12,-24], [34,18,-48], [72,14,-22], [96,24,24],
-  [68,16,72], [22,22,98], [-34,14,78], [-82,20,48],
-  [-96,12,-8], [-70,24,-58], [-32,16,-88], [10,28,46]
+  [0,7,-18], [24,8,-28], [32,10,-8], [26,8,18],
+  [8,11,28], [-18,8,26], [-32,9,8], [-28,7,-18],
+  [-12,10,-30], [10,12,-8], [20,9,12], [-4,11,20]
 ];
 const routeMarkerMat=new THREE.MeshBasicMaterial({color:0x57f7d2,transparent:true,opacity:.82});
 for(let i=0;i<58;i++){
@@ -170,6 +170,73 @@ for(let i=0;i<12;i++){
   cylinder(beacon,.65,.95,3,armorLight,[0,1.5,0]);sphere(beacon,.45,glow,[0,3.2,0]);
 }
 const landingPad=torus(platform,7,.18,violetGlow,[0,.28,0],[Math.PI/2,0,0]);
+
+// ELYSIUM SPACE LAB — enclosed, bright orbital robotics research bay.
+const labRoom=new THREE.Group();scene.add(labRoom);
+const labShell=mat(0x9bb7d4,.72,.3);
+const labPanel=mat(0x59789f,.78,.24,0x274b82,.32);
+const labFrame=mat(0x263f66,.82,.22,0x1b4b88,.45);
+const labWhite=mat(0xdcecff,.72,.2);
+const labGlass=new THREE.MeshPhysicalMaterial({color:0x65cfff,metalness:.12,roughness:.12,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false});
+const labGlow=new THREE.MeshStandardMaterial({color:0x9eeaff,emissive:0x36cfff,emissiveIntensity:2.4,metalness:.25,roughness:.18});
+const labViolet=new THREE.MeshStandardMaterial({color:0xd8b4fe,emissive:0x8b5cf6,emissiveIntensity:1.8,metalness:.3,roughness:.2});
+// Tall rear observation window: space remains visible beyond the laboratory.
+box(labRoom,[108,3,1.2],labShell,[0,1.5,-52]);
+box(labRoom,[108,5,1.2],labShell,[0,27,-52]);
+box(labRoom,[10,20,1.2],labShell,[-49,14,-52]);
+box(labRoom,[10,20,1.2],labShell,[49,14,-52]);
+box(labRoom,[88,18,.32],labGlass,[0,14,-51.25]);
+for(let x=-44;x<=44;x+=11)box(labRoom,[.42,20,.9],labFrame,[x,14,-51.7]);
+for(const y of [4,24])box(labRoom,[92,.5,1],labFrame,[0,y,-51.7]);
+box(labRoom,[90,.35,.8],labGlow,[0,3.1,-51.6]);
+box(labRoom,[90,.3,.8],labViolet,[0,24.8,-51.6]);
+// Side walls with long glass bays, reinforced structural ribs.
+for(const side of [-1,1]){
+  const x=side*52;
+  box(labRoom,[1.2,3,104],labShell,[x,1.5,0]);
+  box(labRoom,[1.2,5,104],labShell,[x,27,0]);
+  box(labRoom,[1.2,20,10],labShell,[x,14,-47]);
+  box(labRoom,[1.2,20,10],labShell,[x,14,47]);
+  box(labRoom,[.3,18,84],labGlass,[side*51.25,14,0]);
+  for(let z=-42;z<=42;z+=14)box(labRoom,[.8,20,.45],labFrame,[side*51.7,14,z]);
+  for(const y of [4,24])box(labRoom,[1, .5,88],labFrame,[side*51.7,y,0]);
+  box(labRoom,[1, .32,86],labGlow,[side*51.6,3.1,0]);
+}
+// Front bulkhead and access doors.
+box(labRoom,[42,3,1.2],labShell,[-31,1.5,52]);
+box(labRoom,[42,3,1.2],labShell,[31,1.5,52]);
+box(labRoom,[42,5,1.2],labShell,[-31,27,52]);
+box(labRoom,[42,5,1.2],labShell,[31,27,52]);
+for(const x of [-10,10])box(labRoom,[1.2,20,1.2],labFrame,[x,14,52]);
+box(labRoom,[18,18,.35],labGlass,[0,14,51.25]);
+for(const x of [-9,9])box(labRoom,[.45,18,.8],labGlow,[x,14,51.6]);
+box(labRoom,[18,.45,.8],labViolet,[0,23.2,51.6]);
+// Modular ceiling panels and skylight ribs keep the room bright rather than cave-dark.
+for(const x of [-48,-32,32,48])box(labRoom,[8,.8,104],labShell,[x,30,0]);
+for(const z of [-48,-32,32,48])box(labRoom,[64,.8,8],labShell,[0,30,z]);
+for(const x of [-24,0,24])box(labRoom,[.45,.35,64],labFrame,[x,29.5,0]);
+for(const z of [-24,0,24])box(labRoom,[64,.35,.45],labFrame,[0,29.5,z]);
+for(const x of [-34,0,34])for(const z of [-34,0,34]){
+  box(labRoom,[8,.22,8],labWhite,[x,29.15,z]);
+  box(labRoom,[6,.12,6],labGlow,[x,29,z]);
+}
+// Elysium-color floor lane markings and overhead lab light sources.
+for(const x of [-42,42])box(platform,[.5,.08,82],labGlow,[x,.28,0]);
+for(const z of [-42,42])box(platform,[82,.08,.5],labViolet,[0,.28,z]);
+for(const x of [-34,0,34])for(const z of [-34,0,34]){
+  const light=new THREE.PointLight(x===0?0x8b5cf6:0x5bdcff,42,38,2);
+  light.position.set(x,25,z);labRoom.add(light);
+}
+const labSignCanvas=document.createElement('canvas');labSignCanvas.width=1024;labSignCanvas.height=180;
+const labSignCtx=labSignCanvas.getContext('2d');
+labSignCtx.fillStyle='#142e50';labSignCtx.fillRect(0,0,1024,180);
+labSignCtx.strokeStyle='#58d9ff';labSignCtx.lineWidth=5;labSignCtx.strokeRect(12,12,1000,156);
+labSignCtx.fillStyle='#dff7ff';labSignCtx.font='bold 64px monospace';labSignCtx.textAlign='center';labSignCtx.fillText('ELYSIUM SPACE LAB',512,82);
+labSignCtx.fillStyle='#a9cfff';labSignCtx.font='28px monospace';labSignCtx.fillText('ROBOTICS  /  ORBITAL RESEARCH',512,132);
+const labSignTex=new THREE.CanvasTexture(labSignCanvas);
+const labSign=new THREE.Mesh(new THREE.PlaneGeometry(25,4.4),new THREE.MeshBasicMaterial({map:labSignTex}));
+labSign.position.set(0,26,-50.9);labRoom.add(labSign);
+
 
 // Mech built from linked mechanical parts and articulated limbs.
 const mech=new THREE.Group();scene.add(mech);mech.position.set(0,0,6);
@@ -491,8 +558,8 @@ function updateMech(dt){
       else{showToast('ASTEROID WAYPOINT '+String(asteroidTargetIndex).padStart(2,'0')+' / '+asteroidRoute.length);taskDescription.textContent='Fly to asteroid waypoint '+asteroidTargetIndex+' / '+asteroidRoute.length;}
     }
   }else mech.position.y=THREE.MathUtils.damp(mech.position.y,12,1.2,dt);
-  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-135,135);
-  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-135,135);
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
   walkPhase+=dt*(moving?7:1.5);
   const gait=moving?Math.sin(walkPhase):0;
   legs.forEach(({leg,shin,foot,side})=>{

@@ -431,9 +431,14 @@ function updateMech(dt){
   if(pulseTimer>0){pulseTimer-=dt;const p=1-pulseTimer/1.05;pulseRing.scale.setScalar(.2+p*18);pulseRing.material.opacity=Math.max(0,pulseTimer);if(pulseTimer<=0)pulseRing.visible=false;}
   setEnergy(energy+dt*(moving?2.2:6));
   interactCooldown=Math.max(0,interactCooldown-dt);
-  if(locked){
+  if(locked&&targetAlive){
     const targetPos=targetGroup.position.clone();targetPos.y=3;
     lockReticle.position.lerp(targetPos,.12);lockReticle.rotation.z+=dt*.8;
+    // Target lock smoothly turns the mech toward the hostile, like a MOBA lock-on.
+    const lockDirection=targetGroup.position.clone().sub(mech.position);
+    const lockYaw=Math.atan2(lockDirection.x,lockDirection.z);
+    const lockDelta=THREE.MathUtils.euclideanModulo(lockYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=lockDelta*(1-Math.exp(-7*dt));
   }
   beaconGroup.rotation.y+=dt*.25;
   beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;

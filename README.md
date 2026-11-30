@@ -15,7 +15,7 @@ This is a static site using Three.js from a CDN. Serve the repository root with 
 
 ## Deploy
 
-Deploy the repository root as a static site on Cloudflare Pages. No build command is required; output directory is `/`.
+Deploy the repository root as a static site on Cloudflare Pages. No build command is required; output directory is `.` (repository root).
 
 ## Tech
 

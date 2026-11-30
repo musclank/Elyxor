@@ -228,3 +228,18 @@ body{position:relative;overscroll-behavior-y:auto}
 .token-row-link b{color:#e7f9ff}.token-row-link small{color:#7192a5;font-size:11px;font-weight:500}
 .token-row-link:focus-visible{outline:2px solid #5df6c4;outline-offset:3px}
 .token-clickable .token-asset{cursor:pointer}
+
+/* Clean trading-bot art: keep only the animated bot, without scene background or labels. */
+.trading-bot-art{background:transparent!important;color:inherit;box-shadow:none!important;border-color:transparent!important}
+.trading-bot-art .trading-grid,
+.trading-bot-art .trade-topline,
+.trading-bot-art .trade-chart-panel,
+.trading-bot-art .bot-aura,
+.trading-bot-art .bot-shadow,
+.trading-bot-art .bot-data,
+.trading-bot-art .trade-bottomline,
+.trading-bot-art .art-caption,
+.trading-bot-art .art-side-label{display:none!important}
+.trading-bot-art .trade-bot-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:transparent}
+.trading-bot-art .trading-bot-gif{width:clamp(150px,58%,300px);height:auto;max-height:90%;object-fit:contain;filter:none}
+@media(max-width:560px){.trading-bot-art .trading-bot-gif{width:72%;max-height:90%}}

@@ -240,7 +240,8 @@ const beaconBeam=addMesh(beaconGroup,new THREE.CylinderGeometry(.08,.7,7,16,1,tr
 
 
 /* Elysium Token Observatory — physical market terminal in the orbital facility. */
-const marketTerminal=new THREE.Group();scene.add(marketTerminal);marketTerminal.position.set(-18,0,-17);
+const marketTerminal=new THREE.Group();scene.add(marketTerminal);marketTerminal.position.set(-7,0,-2);
+marketTerminal.scale.set(1.35,1.3,1.2);
 box(marketTerminal,[3.2,3.1,1.65],armorDark,[0,1.55,0]);
 box(marketTerminal,[3.45,.22,1.85],armorLight,[0,3.18,0]);
 box(marketTerminal,[.24,3.6,.25],trimMat,[-1.72,1.75,.1]);
@@ -264,6 +265,13 @@ const terminalScreen=new THREE.Mesh(new THREE.PlaneGeometry(2.55,1.92),new THREE
 terminalScreen.position.set(0,2.05,.955);marketTerminal.add(terminalScreen);
 torus(marketTerminal,1.15,.07,glow,[0,.25,.1],[Math.PI/2,0,0]);
 for(const x of [-1.1,1.1])box(marketTerminal,[.22,.5,.22],glow,[x,3.48,.15]);
+// Large illuminated locator sign so the market machine is easy to spot from spawn.
+box(marketTerminal,[4.8,.82,.22],armorDark,[0,5.05,0]);
+box(marketTerminal,[4.55,.58,.08],glow,[0,5.05,.15]);
+const signCanvas=document.createElement('canvas');signCanvas.width=768;signCanvas.height=128;
+const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#03111a';signCtx.fillRect(0,0,768,128);signCtx.fillStyle='#5df6c4';signCtx.font='bold 58px monospace';signCtx.textAlign='center';signCtx.fillText('ELYSIUM TOKENS',384,82);
+const signTexture=new THREE.CanvasTexture(signCanvas);const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(4.45,.72),new THREE.MeshBasicMaterial({map:signTexture}));signMesh.position.set(0,5.05,.21);marketTerminal.add(signMesh);
+for(const x of [-2.25,2.25]){cylinder(marketTerminal,.08,.12,1.4,glow,[x,4.3,0]);}
 
 // Worker service station and maintenance equipment.
 // Scattered maintenance supply crates for the worker frame.
@@ -315,7 +323,7 @@ function doInteract(){
 function doScan(){scanTimer=1.2;showToast(mech.position.distanceTo(beaconGroup.position)<15?'SCAN COMPLETE · SERVICE CONSOLE IDENTIFIED':'SCAN COMPLETE · NO SERVICE ISSUE NEARBY');}
 function doDock(){if(mech.position.distanceTo(landingPad.position)<9){setEnergy(100);health=100;showToast('CHARGING DOCK · FRAME RECHARGED');}else showToast('RETURN TO THE CENTRAL CHARGING PAD');}
 function openTokenTerminal(){
-  if(mech.position.distanceTo(marketTerminal.position)<9){
+  if(mech.position.distanceTo(marketTerminal.position)<12){
     const panel=document.querySelector('#token-terminal');panel.classList.add('open');panel.setAttribute('aria-hidden','false');loadElysiumTokens();
     if(tokenRefreshTimer)clearInterval(tokenRefreshTimer);tokenRefreshTimer=setInterval(loadElysiumTokens,30000);
   }else showToast('APPROACH THE ELYSIUM TOKEN OBSERVATORY');

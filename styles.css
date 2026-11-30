@@ -44,3 +44,30 @@
 .loading-logo{color:#e7f8ff;text-shadow:0 0 28px #58dfff}
 .loading-sub{color:#a7dfff}
 @media(max-width:760px){.mission-card h1{font-size:clamp(23px,6.5vw,34px)}}
+
+:root{color-scheme:dark;--violet:#a77bff;--violet-bright:#d6baff;--cyan:#77f4ff;--panel:rgba(13,13,32,.88);--line:rgba(167,123,255,.48);--font-tech:'Orbitron',monospace;--font-ui:'Rajdhani',monospace}
+html,body{background:#08091a;color:#e7e0ff;font-family:var(--font-ui);image-rendering:pixelated}
+#scene canvas{image-rendering:pixelated;filter:contrast(1.12) saturate(.82)}
+#game-shell{background:#08091a}
+.scene-vignette{background:linear-gradient(180deg,rgba(4,4,18,.42),transparent 23%,transparent 68%,rgba(4,4,18,.62)),radial-gradient(ellipse at center,transparent 45%,rgba(2,2,12,.45) 100%)}
+.top-hud{height:76px;background:linear-gradient(180deg,rgba(7,7,22,.96),rgba(7,7,22,.72));border-bottom:3px solid #5e4c91;box-shadow:0 4px 0 #15152e}
+.brand-copy strong{text-shadow:2px 2px 0 #49306e}.brand-copy small{color:#c7a8ff;letter-spacing:.12em}
+.work-panel,.resource,.menu-button{background:#17162f;border:2px solid #69549e;box-shadow:3px 3px 0 #080816;clip-path:none}
+.mission-card{max-width:370px;text-shadow:2px 2px 0 #100c28,3px 3px 0 #352455}
+.eyebrow{color:#d7bdff;letter-spacing:.12em}
+.mission-card h1{font-size:clamp(30px,4vw,54px);letter-spacing:0;text-shadow:3px 3px 0 #241743,5px 5px 0 #0b0b1b}
+.mission-card h1 em{color:#9df7ff;text-shadow:3px 3px 0 #263b6c}
+.mission-card p{color:#ded9f4}.mission-meta{color:#c0b0e9}
+.radar{border:2px solid #7863a8;border-radius:0;background:rgba(13,12,33,.82);box-shadow:4px 4px 0 #080816,inset 0 0 0 3px #2b2549}
+.radar-ring{border-color:#4d4776;border-radius:0}
+.pilot-level{border:2px solid #9b83d9;background:#272044;box-shadow:3px 3px 0 #080816}
+.joy-base{border:3px solid #8571b7;border-radius:8px;background:rgba(15,14,36,.9);box-shadow:4px 4px 0 #080816,inset 0 0 0 3px #29244a}
+.joy-knob{border:3px solid #c5b4ff;border-radius:6px;background:#7662ad;box-shadow:2px 2px 0 #17122c}
+.action-button{border:2px solid #8e78c3;border-radius:0;background:#201b3e;box-shadow:4px 4px 0 #070713}
+.action-icon{color:#a4f5ff;text-shadow:2px 2px 0 #283b72}.action-button small{color:#e8dfff}
+.bottom-hud{background:rgba(9,8,24,.9);border-top:2px solid #65508f}
+.menu-panel,.terminal-window{border:3px solid #8770bc;border-radius:0;background:#17152f;box-shadow:7px 7px 0 #070713}
+.primary-button,.terminal-refresh{border:2px solid #c8b4ff;border-radius:0;background:#56418d;box-shadow:4px 4px 0 #070713}
+.loading-screen{background:#08091a}.loading-logo{color:#d6c2ff;text-shadow:3px 3px 0 #50377c}.loading-sub{color:#9df7ff}
+#game-shell:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0px,rgba(0,0,0,.14) 1px,transparent 2px,transparent 4px);opacity:.32;mix-blend-mode:multiply}
+@media(max-width:760px){.mission-card h1{font-size:clamp(23px,6vw,34px)}.top-hud{height:68px;padding:12px 14px}.brand{min-width:unset}.work-panel{max-width:115px}}

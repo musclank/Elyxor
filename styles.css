@@ -216,3 +216,9 @@ body{position:relative;overscroll-behavior-y:auto}
 @keyframes candlePulse{from{opacity:.68}to{opacity:1}}
 @media(max-width:560px){.trade-chart-panel{top:14%;height:30%;padding:8px}.trade-bot-stage{top:37%;bottom:11%}.trade-bot{width:32%;min-width:82px}.bot-data{padding:6px;font-size:6px;top:57%}.bot-data b{font-size:10px}.trade-topline,.trade-bottomline{font-size:6px}.chart-title{font-size:7px}.art-caption{bottom:7%}}
 @media(prefers-reduced-motion:reduce){.trading-bot-art *{animation:none!important;transition:none!important}}
+
+/* Animated GIF trading bot asset */
+.trade-bot{display:none!important}
+.trading-bot-gif{position:relative;z-index:2;display:block;width:clamp(92px,30%,155px);height:auto;aspect-ratio:4/5;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 8px 14px #0007);animation:botFloat 3.8s ease-in-out infinite}
+@media(max-width:560px){.trading-bot-gif{width:clamp(80px,34%,128px)}}
+@media(prefers-reduced-motion:reduce){.trading-bot-gif{animation:none!important}}

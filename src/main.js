@@ -238,7 +238,33 @@ torus(beaconGroup,1.45,.12,violetGlow,[0,2.5,0],[Math.PI/2,0,0]);
 sphere(beaconGroup,.65,glow,[0,4.05,0]);
 const beaconBeam=addMesh(beaconGroup,new THREE.CylinderGeometry(.08,.7,7,16,1,true),new THREE.MeshBasicMaterial({color:0x8b5cf6,transparent:true,opacity:.12,side:THREE.DoubleSide}),[0,6.8,0]);
 
-// Worker service station and maintenance equipment.
+
+// Elysium Token Observatory — physical terminal in the orbital service bay.
+const marketTerminal=new THREE.Group();scene.add(marketTerminal);marketTerminal.position.set(-18,0,-17);
+box(marketTerminal,[3.2,3.1,1.65],armorDark,[0,1.55,0]);
+box(marketTerminal,[3.45,.22,1.85],armorLight,[0,3.18,0]);
+box(marketTerminal,[.24,3.6,.25],trimMat,[-1.72,1.75,.1]);
+box(marketTerminal,[.24,3.6,.25],trimMat,[1.72,1.75,.1]);
+box(marketTerminal,[2.82,2.18,.12],armorLight,[0,2.05,.88]);
+const terminalCanvas=document.createElement('canvas');terminalCanvas.width=512;terminalCanvas.height=384;
+const terminalCtx=terminalCanvas.getContext('2d');
+function paintTerminalScreen(){
+  const g=terminalCtx;g.clearRect(0,0,512,384);g.fillStyle='#04111b';g.fillRect(0,0,512,384);
+  g.strokeStyle='#164b5c';g.lineWidth=2;for(let y=18;y<384;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(512,y);g.stroke();}
+  g.fillStyle='#5df6c4';g.font='bold 25px monospace';g.fillText('ELYXOR / ELYSIUM',28,58);
+  g.fillStyle='#d8f6ff';g.font='bold 36px monospace';g.fillText('TOKEN OBSERVATORY',28,112);
+  g.fillStyle='#5df6c4';g.font='20px monospace';g.fillText('CHAIN ID 99901',28,164);
+  g.fillStyle='#6c91a5';g.font='17px monospace';g.fillText('LIVE MARKET DATA LINK',28,212);
+  g.fillStyle='#1e5d6b';g.fillRect(28,244,456,8);g.fillStyle='#5df6c4';g.fillRect(28,244,310,8);
+  g.fillStyle='#a6c9d8';g.font='16px monospace';g.fillText('APPROACH AND ACCESS TERMINAL',28,302);
+  g.fillStyle='#5df6c4';g.beginPath();g.arc(456,342,7,0,Math.PI*2);g.fill();
+}
+paintTerminalScreen();const terminalTexture=new THREE.CanvasTexture(terminalCanvas);
+const terminalScreen=new THREE.Mesh(new THREE.PlaneGeometry(2.55,1.92),new THREE.MeshBasicMaterial({map:terminalTexture,emissive:0x143d48,emissiveIntensity:.45}));
+terminalScreen.position.set(0,2.05,.955);marketTerminal.add(terminalScreen);
+torus(marketTerminal,1.15,.07,glow,[0,.25,.1],[Math.PI/2,0,0]);
+for(const x of [-1.1,1.1]){box(marketTerminal,[.22,.5,.22],glow,[x,3.48,.15]);}
+\n// Worker service station and maintenance equipment.
 // Scattered maintenance supply crates for the worker frame.
 const pickups=[];
 for(let i=0;i<14;i++){
@@ -287,13 +313,1054 @@ function doInteract(){
 }
 function doScan(){scanTimer=1.2;showToast(mech.position.distanceTo(beaconGroup.position)<15?'SCAN COMPLETE · SERVICE CONSOLE IDENTIFIED':'SCAN COMPLETE · NO SERVICE ISSUE NEARBY');}
 function doDock(){if(mech.position.distanceTo(landingPad.position)<9){setEnergy(100);health=100;showToast('CHARGING DOCK · FRAME RECHARGED');}else showToast('RETURN TO THE CENTRAL CHARGING PAD');}
-function action(name){if(name==='interact')doInteract();else if(name==='scan')doScan();else if(name==='dock')doDock();}
+function openTokenTerminal(){if(mech.position.distanceTo(marketTerminal.position)<9){const panel=document.querySelector('#token-terminal');panel.classList.add('open');panel.setAttribute('aria-hidden','false');loadElysiumTokens();}else showToast('APPROACH THE ELYSIUM TOKEN OBSERVATORY');}\nfunction closeTokenTerminal(){const panel=document.querySelector('#token-terminal');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');}\nfunction action(name){if(name==='interact')doInteract();else if(name==='scan')doScan();else if(name==='dock')doDock();else if(name==='market')openTokenTerminal();}
 document.querySelectorAll('[data-action]').forEach(btn=>{
   btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.classList.add('active');action(btn.dataset.action);});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>btn.classList.remove('active')));
 });
 
-function openMenu(){document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
+
+const tokenRows=document.querySelector('#token-rows');
+const tokenUpdated=document.querySelector('#token-updated');
+const tokenFeedStatus=document.querySelector('#token-feed-status');
+let tokenRefreshTimer=null;
+function formatMarketNumber(value){
+  const n=Number(value);if(!Number.isFinite(n))return '—';
+  if(n>=1e9)return 'document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
+function closeMenu(){document.querySelector('#menu-overlay').classList.remove('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','true');}
+document.querySelector('#menu-toggle').addEventListener('click',openMenu);
+document.querySelector('#menu-close').addEventListener('click',closeMenu);
+document.querySelector('#resume-button').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys.add(e.key.toLowerCase());
+  if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='q')doScan();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+joy.addEventListener('pointerdown',e=>{
+  e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e);
+});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e);});
+function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyVector.set(0,0);joyKnob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+function updateJoy(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const max=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+  joyVector.set(dx/max,dy/max).clampLength(0,1);
+  joyKnob.style.transform='translate(calc(-50% + '+(dx*scale)+'px),calc(-50% + '+(dy*scale)+'px))';
+}
+cameraTouch.addEventListener('pointerdown',e=>{cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;cameraTouch.setPointerCapture(e.pointerId);});
+cameraTouch.addEventListener('pointermove',e=>{
+  if(e.pointerId!==cameraPointer)return;
+  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+  cameraYaw-=dx*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.1,.72);
+});
+function endCamera(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+cameraTouch.addEventListener('pointerup',endCamera);cameraTouch.addEventListener('pointercancel',endCamera);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,8,23);},{passive:true});
+
+// Keep orientation relative to the camera's horizontal view.
+function getInput(){
+  let x=joyVector.x,z=joyVector.y;
+  if(keys.has('a')||keys.has('arrowleft'))x-=1;
+  if(keys.has('d')||keys.has('arrowright'))x+=1;
+  if(keys.has('w')||keys.has('arrowup'))z-=1;
+  if(keys.has('s')||keys.has('arrowdown'))z+=1;
+  return new THREE.Vector2(x,z).clampLength(0,1);
+}
+function updateMech(dt){
+  const input=getInput();
+  const moving=input.lengthSq()>.025;
+  const camForward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+  moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
+  if(moveVec.lengthSq()>0)moveVec.normalize();
+  const speed=9.5;
+  if(moving){
+    mech.position.addScaledVector(moveVec,speed*dt);
+    const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
+    const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
+  }
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
+  walkPhase+=dt*(moving?8:1.5);
+  const gait=moving?Math.sin(walkPhase):0;
+  legs.forEach(({leg,shin,foot,side})=>{
+    leg.rotation.x=gait*.48;
+    shin.rotation.x=Math.max(0,-gait*.5);
+    foot.rotation.x=-shin.rotation.x*.5;
+    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.025:0);
+  });
+  arms.forEach(({shoulder,elbow,wrist,side})=>{
+    shoulder.rotation.x=moving?-gait*.32:Math.sin(walkPhase*.5)*.035;
+    shoulder.rotation.z=side*.12+(moving?gait*.08:0);
+    elbow.rotation.x=moving?Math.max(0,gait*.4):-.12;
+    wrist.rotation.x=-.08;
+  });
+  torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
+  torso.rotation.z=moving?input.x*.06:0;
+  bodyRoot.rotation.y=0;
+  setEnergy(energy+dt*(moving?2.2:6));
+  interactCooldown=Math.max(0,interactCooldown-dt);
+  if(scanTimer>0)scanTimer-=dt;\n  marketTerminal.rotation.y=Math.sin(clock.elapsedTime*.35)*.025;\n  const marketNear=mech.position.distanceTo(marketTerminal.position)<9;\n  const marketButton=document.querySelector('.market-button');\n  marketButton.classList.toggle('nearby',marketNear);\n  marketButton.title=marketNear?'Access Elysium Token Observatory':'Move closer to the Token Observatory';
+  beaconGroup.rotation.y+=dt*.25;
+  beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
+  pickups.forEach(p=>{
+    if(!p.active)return;
+    p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
+    if(mech.position.distanceTo(p.group.position)<2.2){
+      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
+    }
+  });
+  posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
+  healthFill.style.width=health+'%';
+}
+
+function updateCamera(dt){
+  const target=mech.position.clone().add(new THREE.Vector3(0,3.8,0));
+  const horizontal=Math.cos(cameraPitch)*cameraDistance;
+  desiredCamera.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance+2,target.z+Math.cos(cameraYaw)*horizontal);
+  camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
+  cameraTarget.copy(target);camera.lookAt(cameraTarget);
+  // Keep the planet and orbital structures in the view as the camera moves.
+  stars.rotation.y+=dt*.0015;
+}
+function resize(){
+  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  updateMech(dt);updateCamera(dt);
+  renderer.render(scene,camera);
+}
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+
+mech.rotation.y=Math.PI;
+updateCamera(1/60);animate();
+setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
+if(isTouch){document.querySelector('#controls-hint').style.display='none';}
+else{joy.style.opacity='.75';document.querySelector('.action-cluster').style.opacity='.92';}
+showToast('WORKER FRAME READY');
++(n/1e9).toFixed(2)+'B';if(n>=1e6)return 'document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
+function closeMenu(){document.querySelector('#menu-overlay').classList.remove('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','true');}
+document.querySelector('#menu-toggle').addEventListener('click',openMenu);
+document.querySelector('#menu-close').addEventListener('click',closeMenu);
+document.querySelector('#resume-button').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys.add(e.key.toLowerCase());
+  if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='q')doScan();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+joy.addEventListener('pointerdown',e=>{
+  e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e);
+});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e);});
+function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyVector.set(0,0);joyKnob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+function updateJoy(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const max=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+  joyVector.set(dx/max,dy/max).clampLength(0,1);
+  joyKnob.style.transform='translate(calc(-50% + '+(dx*scale)+'px),calc(-50% + '+(dy*scale)+'px))';
+}
+cameraTouch.addEventListener('pointerdown',e=>{cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;cameraTouch.setPointerCapture(e.pointerId);});
+cameraTouch.addEventListener('pointermove',e=>{
+  if(e.pointerId!==cameraPointer)return;
+  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+  cameraYaw-=dx*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.1,.72);
+});
+function endCamera(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+cameraTouch.addEventListener('pointerup',endCamera);cameraTouch.addEventListener('pointercancel',endCamera);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,8,23);},{passive:true});
+
+// Keep orientation relative to the camera's horizontal view.
+function getInput(){
+  let x=joyVector.x,z=joyVector.y;
+  if(keys.has('a')||keys.has('arrowleft'))x-=1;
+  if(keys.has('d')||keys.has('arrowright'))x+=1;
+  if(keys.has('w')||keys.has('arrowup'))z-=1;
+  if(keys.has('s')||keys.has('arrowdown'))z+=1;
+  return new THREE.Vector2(x,z).clampLength(0,1);
+}
+function updateMech(dt){
+  const input=getInput();
+  const moving=input.lengthSq()>.025;
+  const camForward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+  moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
+  if(moveVec.lengthSq()>0)moveVec.normalize();
+  const speed=9.5;
+  if(moving){
+    mech.position.addScaledVector(moveVec,speed*dt);
+    const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
+    const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
+  }
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
+  walkPhase+=dt*(moving?8:1.5);
+  const gait=moving?Math.sin(walkPhase):0;
+  legs.forEach(({leg,shin,foot,side})=>{
+    leg.rotation.x=gait*.48;
+    shin.rotation.x=Math.max(0,-gait*.5);
+    foot.rotation.x=-shin.rotation.x*.5;
+    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.025:0);
+  });
+  arms.forEach(({shoulder,elbow,wrist,side})=>{
+    shoulder.rotation.x=moving?-gait*.32:Math.sin(walkPhase*.5)*.035;
+    shoulder.rotation.z=side*.12+(moving?gait*.08:0);
+    elbow.rotation.x=moving?Math.max(0,gait*.4):-.12;
+    wrist.rotation.x=-.08;
+  });
+  torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
+  torso.rotation.z=moving?input.x*.06:0;
+  bodyRoot.rotation.y=0;
+  setEnergy(energy+dt*(moving?2.2:6));
+  interactCooldown=Math.max(0,interactCooldown-dt);
+  if(scanTimer>0)scanTimer-=dt;
+  beaconGroup.rotation.y+=dt*.25;
+  beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
+  pickups.forEach(p=>{
+    if(!p.active)return;
+    p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
+    if(mech.position.distanceTo(p.group.position)<2.2){
+      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
+    }
+  });
+  posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
+  healthFill.style.width=health+'%';
+}
+
+function updateCamera(dt){
+  const target=mech.position.clone().add(new THREE.Vector3(0,3.8,0));
+  const horizontal=Math.cos(cameraPitch)*cameraDistance;
+  desiredCamera.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance+2,target.z+Math.cos(cameraYaw)*horizontal);
+  camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
+  cameraTarget.copy(target);camera.lookAt(cameraTarget);
+  // Keep the planet and orbital structures in the view as the camera moves.
+  stars.rotation.y+=dt*.0015;
+}
+function resize(){
+  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  updateMech(dt);updateCamera(dt);
+  renderer.render(scene,camera);
+}
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+
+mech.rotation.y=Math.PI;
+updateCamera(1/60);animate();
+setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
+if(isTouch){document.querySelector('#controls-hint').style.display='none';}
+else{joy.style.opacity='.75';document.querySelector('.action-cluster').style.opacity='.92';}
+showToast('WORKER FRAME READY');
++(n/1e6).toFixed(2)+'M';if(n>=1e3)return 'document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
+function closeMenu(){document.querySelector('#menu-overlay').classList.remove('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','true');}
+document.querySelector('#menu-toggle').addEventListener('click',openMenu);
+document.querySelector('#menu-close').addEventListener('click',closeMenu);
+document.querySelector('#resume-button').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys.add(e.key.toLowerCase());
+  if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='q')doScan();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+joy.addEventListener('pointerdown',e=>{
+  e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e);
+});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e);});
+function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyVector.set(0,0);joyKnob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+function updateJoy(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const max=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+  joyVector.set(dx/max,dy/max).clampLength(0,1);
+  joyKnob.style.transform='translate(calc(-50% + '+(dx*scale)+'px),calc(-50% + '+(dy*scale)+'px))';
+}
+cameraTouch.addEventListener('pointerdown',e=>{cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;cameraTouch.setPointerCapture(e.pointerId);});
+cameraTouch.addEventListener('pointermove',e=>{
+  if(e.pointerId!==cameraPointer)return;
+  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+  cameraYaw-=dx*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.1,.72);
+});
+function endCamera(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+cameraTouch.addEventListener('pointerup',endCamera);cameraTouch.addEventListener('pointercancel',endCamera);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,8,23);},{passive:true});
+
+// Keep orientation relative to the camera's horizontal view.
+function getInput(){
+  let x=joyVector.x,z=joyVector.y;
+  if(keys.has('a')||keys.has('arrowleft'))x-=1;
+  if(keys.has('d')||keys.has('arrowright'))x+=1;
+  if(keys.has('w')||keys.has('arrowup'))z-=1;
+  if(keys.has('s')||keys.has('arrowdown'))z+=1;
+  return new THREE.Vector2(x,z).clampLength(0,1);
+}
+function updateMech(dt){
+  const input=getInput();
+  const moving=input.lengthSq()>.025;
+  const camForward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+  moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
+  if(moveVec.lengthSq()>0)moveVec.normalize();
+  const speed=9.5;
+  if(moving){
+    mech.position.addScaledVector(moveVec,speed*dt);
+    const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
+    const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
+  }
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
+  walkPhase+=dt*(moving?8:1.5);
+  const gait=moving?Math.sin(walkPhase):0;
+  legs.forEach(({leg,shin,foot,side})=>{
+    leg.rotation.x=gait*.48;
+    shin.rotation.x=Math.max(0,-gait*.5);
+    foot.rotation.x=-shin.rotation.x*.5;
+    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.025:0);
+  });
+  arms.forEach(({shoulder,elbow,wrist,side})=>{
+    shoulder.rotation.x=moving?-gait*.32:Math.sin(walkPhase*.5)*.035;
+    shoulder.rotation.z=side*.12+(moving?gait*.08:0);
+    elbow.rotation.x=moving?Math.max(0,gait*.4):-.12;
+    wrist.rotation.x=-.08;
+  });
+  torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
+  torso.rotation.z=moving?input.x*.06:0;
+  bodyRoot.rotation.y=0;
+  setEnergy(energy+dt*(moving?2.2:6));
+  interactCooldown=Math.max(0,interactCooldown-dt);
+  if(scanTimer>0)scanTimer-=dt;
+  beaconGroup.rotation.y+=dt*.25;
+  beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
+  pickups.forEach(p=>{
+    if(!p.active)return;
+    p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
+    if(mech.position.distanceTo(p.group.position)<2.2){
+      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
+    }
+  });
+  posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
+  healthFill.style.width=health+'%';
+}
+
+function updateCamera(dt){
+  const target=mech.position.clone().add(new THREE.Vector3(0,3.8,0));
+  const horizontal=Math.cos(cameraPitch)*cameraDistance;
+  desiredCamera.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance+2,target.z+Math.cos(cameraYaw)*horizontal);
+  camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
+  cameraTarget.copy(target);camera.lookAt(cameraTarget);
+  // Keep the planet and orbital structures in the view as the camera moves.
+  stars.rotation.y+=dt*.0015;
+}
+function resize(){
+  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  updateMech(dt);updateCamera(dt);
+  renderer.render(scene,camera);
+}
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+
+mech.rotation.y=Math.PI;
+updateCamera(1/60);animate();
+setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
+if(isTouch){document.querySelector('#controls-hint').style.display='none';}
+else{joy.style.opacity='.75';document.querySelector('.action-cluster').style.opacity='.92';}
+showToast('WORKER FRAME READY');
++(n/1e3).toFixed(2)+'K';if(n>=1)return 'document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
+function closeMenu(){document.querySelector('#menu-overlay').classList.remove('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','true');}
+document.querySelector('#menu-toggle').addEventListener('click',openMenu);
+document.querySelector('#menu-close').addEventListener('click',closeMenu);
+document.querySelector('#resume-button').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys.add(e.key.toLowerCase());
+  if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='q')doScan();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+joy.addEventListener('pointerdown',e=>{
+  e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e);
+});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e);});
+function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyVector.set(0,0);joyKnob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+function updateJoy(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const max=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+  joyVector.set(dx/max,dy/max).clampLength(0,1);
+  joyKnob.style.transform='translate(calc(-50% + '+(dx*scale)+'px),calc(-50% + '+(dy*scale)+'px))';
+}
+cameraTouch.addEventListener('pointerdown',e=>{cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;cameraTouch.setPointerCapture(e.pointerId);});
+cameraTouch.addEventListener('pointermove',e=>{
+  if(e.pointerId!==cameraPointer)return;
+  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+  cameraYaw-=dx*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.1,.72);
+});
+function endCamera(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+cameraTouch.addEventListener('pointerup',endCamera);cameraTouch.addEventListener('pointercancel',endCamera);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,8,23);},{passive:true});
+
+// Keep orientation relative to the camera's horizontal view.
+function getInput(){
+  let x=joyVector.x,z=joyVector.y;
+  if(keys.has('a')||keys.has('arrowleft'))x-=1;
+  if(keys.has('d')||keys.has('arrowright'))x+=1;
+  if(keys.has('w')||keys.has('arrowup'))z-=1;
+  if(keys.has('s')||keys.has('arrowdown'))z+=1;
+  return new THREE.Vector2(x,z).clampLength(0,1);
+}
+function updateMech(dt){
+  const input=getInput();
+  const moving=input.lengthSq()>.025;
+  const camForward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+  moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
+  if(moveVec.lengthSq()>0)moveVec.normalize();
+  const speed=9.5;
+  if(moving){
+    mech.position.addScaledVector(moveVec,speed*dt);
+    const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
+    const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
+  }
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
+  walkPhase+=dt*(moving?8:1.5);
+  const gait=moving?Math.sin(walkPhase):0;
+  legs.forEach(({leg,shin,foot,side})=>{
+    leg.rotation.x=gait*.48;
+    shin.rotation.x=Math.max(0,-gait*.5);
+    foot.rotation.x=-shin.rotation.x*.5;
+    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.025:0);
+  });
+  arms.forEach(({shoulder,elbow,wrist,side})=>{
+    shoulder.rotation.x=moving?-gait*.32:Math.sin(walkPhase*.5)*.035;
+    shoulder.rotation.z=side*.12+(moving?gait*.08:0);
+    elbow.rotation.x=moving?Math.max(0,gait*.4):-.12;
+    wrist.rotation.x=-.08;
+  });
+  torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
+  torso.rotation.z=moving?input.x*.06:0;
+  bodyRoot.rotation.y=0;
+  setEnergy(energy+dt*(moving?2.2:6));
+  interactCooldown=Math.max(0,interactCooldown-dt);
+  if(scanTimer>0)scanTimer-=dt;
+  beaconGroup.rotation.y+=dt*.25;
+  beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
+  pickups.forEach(p=>{
+    if(!p.active)return;
+    p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
+    if(mech.position.distanceTo(p.group.position)<2.2){
+      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
+    }
+  });
+  posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
+  healthFill.style.width=health+'%';
+}
+
+function updateCamera(dt){
+  const target=mech.position.clone().add(new THREE.Vector3(0,3.8,0));
+  const horizontal=Math.cos(cameraPitch)*cameraDistance;
+  desiredCamera.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance+2,target.z+Math.cos(cameraYaw)*horizontal);
+  camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
+  cameraTarget.copy(target);camera.lookAt(cameraTarget);
+  // Keep the planet and orbital structures in the view as the camera moves.
+  stars.rotation.y+=dt*.0015;
+}
+function resize(){
+  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  updateMech(dt);updateCamera(dt);
+  renderer.render(scene,camera);
+}
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+
+mech.rotation.y=Math.PI;
+updateCamera(1/60);animate();
+setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
+if(isTouch){document.querySelector('#controls-hint').style.display='none';}
+else{joy.style.opacity='.75';document.querySelector('.action-cluster').style.opacity='.92';}
+showToast('WORKER FRAME READY');
++n.toFixed(2);if(n>0)return 'document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
+function closeMenu(){document.querySelector('#menu-overlay').classList.remove('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','true');}
+document.querySelector('#menu-toggle').addEventListener('click',openMenu);
+document.querySelector('#menu-close').addEventListener('click',closeMenu);
+document.querySelector('#resume-button').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys.add(e.key.toLowerCase());
+  if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='q')doScan();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+joy.addEventListener('pointerdown',e=>{
+  e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e);
+});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e);});
+function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyVector.set(0,0);joyKnob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+function updateJoy(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const max=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+  joyVector.set(dx/max,dy/max).clampLength(0,1);
+  joyKnob.style.transform='translate(calc(-50% + '+(dx*scale)+'px),calc(-50% + '+(dy*scale)+'px))';
+}
+cameraTouch.addEventListener('pointerdown',e=>{cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;cameraTouch.setPointerCapture(e.pointerId);});
+cameraTouch.addEventListener('pointermove',e=>{
+  if(e.pointerId!==cameraPointer)return;
+  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+  cameraYaw-=dx*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.1,.72);
+});
+function endCamera(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+cameraTouch.addEventListener('pointerup',endCamera);cameraTouch.addEventListener('pointercancel',endCamera);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,8,23);},{passive:true});
+
+// Keep orientation relative to the camera's horizontal view.
+function getInput(){
+  let x=joyVector.x,z=joyVector.y;
+  if(keys.has('a')||keys.has('arrowleft'))x-=1;
+  if(keys.has('d')||keys.has('arrowright'))x+=1;
+  if(keys.has('w')||keys.has('arrowup'))z-=1;
+  if(keys.has('s')||keys.has('arrowdown'))z+=1;
+  return new THREE.Vector2(x,z).clampLength(0,1);
+}
+function updateMech(dt){
+  const input=getInput();
+  const moving=input.lengthSq()>.025;
+  const camForward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+  moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
+  if(moveVec.lengthSq()>0)moveVec.normalize();
+  const speed=9.5;
+  if(moving){
+    mech.position.addScaledVector(moveVec,speed*dt);
+    const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
+    const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
+  }
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
+  walkPhase+=dt*(moving?8:1.5);
+  const gait=moving?Math.sin(walkPhase):0;
+  legs.forEach(({leg,shin,foot,side})=>{
+    leg.rotation.x=gait*.48;
+    shin.rotation.x=Math.max(0,-gait*.5);
+    foot.rotation.x=-shin.rotation.x*.5;
+    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.025:0);
+  });
+  arms.forEach(({shoulder,elbow,wrist,side})=>{
+    shoulder.rotation.x=moving?-gait*.32:Math.sin(walkPhase*.5)*.035;
+    shoulder.rotation.z=side*.12+(moving?gait*.08:0);
+    elbow.rotation.x=moving?Math.max(0,gait*.4):-.12;
+    wrist.rotation.x=-.08;
+  });
+  torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
+  torso.rotation.z=moving?input.x*.06:0;
+  bodyRoot.rotation.y=0;
+  setEnergy(energy+dt*(moving?2.2:6));
+  interactCooldown=Math.max(0,interactCooldown-dt);
+  if(scanTimer>0)scanTimer-=dt;
+  beaconGroup.rotation.y+=dt*.25;
+  beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
+  pickups.forEach(p=>{
+    if(!p.active)return;
+    p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
+    if(mech.position.distanceTo(p.group.position)<2.2){
+      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
+    }
+  });
+  posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
+  healthFill.style.width=health+'%';
+}
+
+function updateCamera(dt){
+  const target=mech.position.clone().add(new THREE.Vector3(0,3.8,0));
+  const horizontal=Math.cos(cameraPitch)*cameraDistance;
+  desiredCamera.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance+2,target.z+Math.cos(cameraYaw)*horizontal);
+  camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
+  cameraTarget.copy(target);camera.lookAt(cameraTarget);
+  // Keep the planet and orbital structures in the view as the camera moves.
+  stars.rotation.y+=dt*.0015;
+}
+function resize(){
+  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  updateMech(dt);updateCamera(dt);
+  renderer.render(scene,camera);
+}
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+
+mech.rotation.y=Math.PI;
+updateCamera(1/60);animate();
+setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
+if(isTouch){document.querySelector('#controls-hint').style.display='none';}
+else{joy.style.opacity='.75';document.querySelector('.action-cluster').style.opacity='.92';}
+showToast('WORKER FRAME READY');
++n.toPrecision(3);return '—';
+}
+function formatTokenPrice(value){
+  const n=Number(value);if(!Number.isFinite(n)||n<=0)return '—';
+  if(n<.0001)return 'document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
+function closeMenu(){document.querySelector('#menu-overlay').classList.remove('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','true');}
+document.querySelector('#menu-toggle').addEventListener('click',openMenu);
+document.querySelector('#menu-close').addEventListener('click',closeMenu);
+document.querySelector('#resume-button').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys.add(e.key.toLowerCase());
+  if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='q')doScan();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+joy.addEventListener('pointerdown',e=>{
+  e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e);
+});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e);});
+function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyVector.set(0,0);joyKnob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+function updateJoy(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const max=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+  joyVector.set(dx/max,dy/max).clampLength(0,1);
+  joyKnob.style.transform='translate(calc(-50% + '+(dx*scale)+'px),calc(-50% + '+(dy*scale)+'px))';
+}
+cameraTouch.addEventListener('pointerdown',e=>{cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;cameraTouch.setPointerCapture(e.pointerId);});
+cameraTouch.addEventListener('pointermove',e=>{
+  if(e.pointerId!==cameraPointer)return;
+  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+  cameraYaw-=dx*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.1,.72);
+});
+function endCamera(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+cameraTouch.addEventListener('pointerup',endCamera);cameraTouch.addEventListener('pointercancel',endCamera);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,8,23);},{passive:true});
+
+// Keep orientation relative to the camera's horizontal view.
+function getInput(){
+  let x=joyVector.x,z=joyVector.y;
+  if(keys.has('a')||keys.has('arrowleft'))x-=1;
+  if(keys.has('d')||keys.has('arrowright'))x+=1;
+  if(keys.has('w')||keys.has('arrowup'))z-=1;
+  if(keys.has('s')||keys.has('arrowdown'))z+=1;
+  return new THREE.Vector2(x,z).clampLength(0,1);
+}
+function updateMech(dt){
+  const input=getInput();
+  const moving=input.lengthSq()>.025;
+  const camForward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+  moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
+  if(moveVec.lengthSq()>0)moveVec.normalize();
+  const speed=9.5;
+  if(moving){
+    mech.position.addScaledVector(moveVec,speed*dt);
+    const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
+    const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
+  }
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
+  walkPhase+=dt*(moving?8:1.5);
+  const gait=moving?Math.sin(walkPhase):0;
+  legs.forEach(({leg,shin,foot,side})=>{
+    leg.rotation.x=gait*.48;
+    shin.rotation.x=Math.max(0,-gait*.5);
+    foot.rotation.x=-shin.rotation.x*.5;
+    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.025:0);
+  });
+  arms.forEach(({shoulder,elbow,wrist,side})=>{
+    shoulder.rotation.x=moving?-gait*.32:Math.sin(walkPhase*.5)*.035;
+    shoulder.rotation.z=side*.12+(moving?gait*.08:0);
+    elbow.rotation.x=moving?Math.max(0,gait*.4):-.12;
+    wrist.rotation.x=-.08;
+  });
+  torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
+  torso.rotation.z=moving?input.x*.06:0;
+  bodyRoot.rotation.y=0;
+  setEnergy(energy+dt*(moving?2.2:6));
+  interactCooldown=Math.max(0,interactCooldown-dt);
+  if(scanTimer>0)scanTimer-=dt;
+  beaconGroup.rotation.y+=dt*.25;
+  beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
+  pickups.forEach(p=>{
+    if(!p.active)return;
+    p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
+    if(mech.position.distanceTo(p.group.position)<2.2){
+      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
+    }
+  });
+  posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
+  healthFill.style.width=health+'%';
+}
+
+function updateCamera(dt){
+  const target=mech.position.clone().add(new THREE.Vector3(0,3.8,0));
+  const horizontal=Math.cos(cameraPitch)*cameraDistance;
+  desiredCamera.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance+2,target.z+Math.cos(cameraYaw)*horizontal);
+  camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
+  cameraTarget.copy(target);camera.lookAt(cameraTarget);
+  // Keep the planet and orbital structures in the view as the camera moves.
+  stars.rotation.y+=dt*.0015;
+}
+function resize(){
+  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  updateMech(dt);updateCamera(dt);
+  renderer.render(scene,camera);
+}
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+
+mech.rotation.y=Math.PI;
+updateCamera(1/60);animate();
+setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
+if(isTouch){document.querySelector('#controls-hint').style.display='none';}
+else{joy.style.opacity='.75';document.querySelector('.action-cluster').style.opacity='.92';}
+showToast('WORKER FRAME READY');
++n.toExponential(2);if(n<1)return 'document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
+function closeMenu(){document.querySelector('#menu-overlay').classList.remove('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','true');}
+document.querySelector('#menu-toggle').addEventListener('click',openMenu);
+document.querySelector('#menu-close').addEventListener('click',closeMenu);
+document.querySelector('#resume-button').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys.add(e.key.toLowerCase());
+  if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='q')doScan();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+joy.addEventListener('pointerdown',e=>{
+  e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e);
+});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e);});
+function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyVector.set(0,0);joyKnob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+function updateJoy(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const max=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+  joyVector.set(dx/max,dy/max).clampLength(0,1);
+  joyKnob.style.transform='translate(calc(-50% + '+(dx*scale)+'px),calc(-50% + '+(dy*scale)+'px))';
+}
+cameraTouch.addEventListener('pointerdown',e=>{cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;cameraTouch.setPointerCapture(e.pointerId);});
+cameraTouch.addEventListener('pointermove',e=>{
+  if(e.pointerId!==cameraPointer)return;
+  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+  cameraYaw-=dx*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.1,.72);
+});
+function endCamera(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+cameraTouch.addEventListener('pointerup',endCamera);cameraTouch.addEventListener('pointercancel',endCamera);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,8,23);},{passive:true});
+
+// Keep orientation relative to the camera's horizontal view.
+function getInput(){
+  let x=joyVector.x,z=joyVector.y;
+  if(keys.has('a')||keys.has('arrowleft'))x-=1;
+  if(keys.has('d')||keys.has('arrowright'))x+=1;
+  if(keys.has('w')||keys.has('arrowup'))z-=1;
+  if(keys.has('s')||keys.has('arrowdown'))z+=1;
+  return new THREE.Vector2(x,z).clampLength(0,1);
+}
+function updateMech(dt){
+  const input=getInput();
+  const moving=input.lengthSq()>.025;
+  const camForward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+  moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
+  if(moveVec.lengthSq()>0)moveVec.normalize();
+  const speed=9.5;
+  if(moving){
+    mech.position.addScaledVector(moveVec,speed*dt);
+    const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
+    const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
+  }
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
+  walkPhase+=dt*(moving?8:1.5);
+  const gait=moving?Math.sin(walkPhase):0;
+  legs.forEach(({leg,shin,foot,side})=>{
+    leg.rotation.x=gait*.48;
+    shin.rotation.x=Math.max(0,-gait*.5);
+    foot.rotation.x=-shin.rotation.x*.5;
+    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.025:0);
+  });
+  arms.forEach(({shoulder,elbow,wrist,side})=>{
+    shoulder.rotation.x=moving?-gait*.32:Math.sin(walkPhase*.5)*.035;
+    shoulder.rotation.z=side*.12+(moving?gait*.08:0);
+    elbow.rotation.x=moving?Math.max(0,gait*.4):-.12;
+    wrist.rotation.x=-.08;
+  });
+  torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
+  torso.rotation.z=moving?input.x*.06:0;
+  bodyRoot.rotation.y=0;
+  setEnergy(energy+dt*(moving?2.2:6));
+  interactCooldown=Math.max(0,interactCooldown-dt);
+  if(scanTimer>0)scanTimer-=dt;
+  beaconGroup.rotation.y+=dt*.25;
+  beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
+  pickups.forEach(p=>{
+    if(!p.active)return;
+    p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
+    if(mech.position.distanceTo(p.group.position)<2.2){
+      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
+    }
+  });
+  posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
+  healthFill.style.width=health+'%';
+}
+
+function updateCamera(dt){
+  const target=mech.position.clone().add(new THREE.Vector3(0,3.8,0));
+  const horizontal=Math.cos(cameraPitch)*cameraDistance;
+  desiredCamera.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance+2,target.z+Math.cos(cameraYaw)*horizontal);
+  camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
+  cameraTarget.copy(target);camera.lookAt(cameraTarget);
+  // Keep the planet and orbital structures in the view as the camera moves.
+  stars.rotation.y+=dt*.0015;
+}
+function resize(){
+  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  updateMech(dt);updateCamera(dt);
+  renderer.render(scene,camera);
+}
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+
+mech.rotation.y=Math.PI;
+updateCamera(1/60);animate();
+setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
+if(isTouch){document.querySelector('#controls-hint').style.display='none';}
+else{joy.style.opacity='.75';document.querySelector('.action-cluster').style.opacity='.92';}
+showToast('WORKER FRAME READY');
++n.toPrecision(4);return 'document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
+function closeMenu(){document.querySelector('#menu-overlay').classList.remove('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','true');}
+document.querySelector('#menu-toggle').addEventListener('click',openMenu);
+document.querySelector('#menu-close').addEventListener('click',closeMenu);
+document.querySelector('#resume-button').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys.add(e.key.toLowerCase());
+  if(e.key==='Escape')document.querySelector('#menu-overlay').classList.contains('open')?closeMenu():openMenu();
+  if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')doInteract();
+  if(e.key.toLowerCase()==='q')doScan();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+joy.addEventListener('pointerdown',e=>{
+  e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e);
+});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e);});
+function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyVector.set(0,0);joyKnob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+function updateJoy(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const max=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+  joyVector.set(dx/max,dy/max).clampLength(0,1);
+  joyKnob.style.transform='translate(calc(-50% + '+(dx*scale)+'px),calc(-50% + '+(dy*scale)+'px))';
+}
+cameraTouch.addEventListener('pointerdown',e=>{cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;cameraTouch.setPointerCapture(e.pointerId);});
+cameraTouch.addEventListener('pointermove',e=>{
+  if(e.pointerId!==cameraPointer)return;
+  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+  cameraYaw-=dx*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.1,.72);
+});
+function endCamera(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+cameraTouch.addEventListener('pointerup',endCamera);cameraTouch.addEventListener('pointercancel',endCamera);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,8,23);},{passive:true});
+
+// Keep orientation relative to the camera's horizontal view.
+function getInput(){
+  let x=joyVector.x,z=joyVector.y;
+  if(keys.has('a')||keys.has('arrowleft'))x-=1;
+  if(keys.has('d')||keys.has('arrowright'))x+=1;
+  if(keys.has('w')||keys.has('arrowup'))z-=1;
+  if(keys.has('s')||keys.has('arrowdown'))z+=1;
+  return new THREE.Vector2(x,z).clampLength(0,1);
+}
+function updateMech(dt){
+  const input=getInput();
+  const moving=input.lengthSq()>.025;
+  const camForward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+  const camRight=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+  moveVec.copy(camRight).multiplyScalar(input.x).addScaledVector(camForward,-input.y);
+  if(moveVec.lengthSq()>0)moveVec.normalize();
+  const speed=9.5;
+  if(moving){
+    mech.position.addScaledVector(moveVec,speed*dt);
+    const desiredYaw=Math.atan2(moveVec.x,moveVec.z);
+    const angleDelta=THREE.MathUtils.euclideanModulo(desiredYaw-mech.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+    mech.rotation.y+=angleDelta*(1-Math.exp(-10*dt));
+  }
+  mech.position.x=THREE.MathUtils.clamp(mech.position.x,-43,43);
+  mech.position.z=THREE.MathUtils.clamp(mech.position.z,-43,43);
+  walkPhase+=dt*(moving?8:1.5);
+  const gait=moving?Math.sin(walkPhase):0;
+  legs.forEach(({leg,shin,foot,side})=>{
+    leg.rotation.x=gait*.48;
+    shin.rotation.x=Math.max(0,-gait*.5);
+    foot.rotation.x=-shin.rotation.x*.5;
+    leg.rotation.z=side*.025+(moving?Math.cos(walkPhase)*.025:0);
+  });
+  arms.forEach(({shoulder,elbow,wrist,side})=>{
+    shoulder.rotation.x=moving?-gait*.32:Math.sin(walkPhase*.5)*.035;
+    shoulder.rotation.z=side*.12+(moving?gait*.08:0);
+    elbow.rotation.x=moving?Math.max(0,gait*.4):-.12;
+    wrist.rotation.x=-.08;
+  });
+  torso.position.y=moving?Math.abs(gait)*.045:Math.sin(walkPhase)*.018;
+  torso.rotation.z=moving?input.x*.06:0;
+  bodyRoot.rotation.y=0;
+  setEnergy(energy+dt*(moving?2.2:6));
+  interactCooldown=Math.max(0,interactCooldown-dt);
+  if(scanTimer>0)scanTimer-=dt;
+  beaconGroup.rotation.y+=dt*.25;
+  beaconBeam.material.opacity=.08+Math.sin(clock.elapsedTime*2)*.035;
+  pickups.forEach(p=>{
+    if(!p.active)return;
+    p.group.rotation.y+=dt*.9;p.group.position.y=.9+Math.sin(clock.elapsedTime*2+p.group.position.x)*.22;
+    if(mech.position.distanceTo(p.group.position)<2.2){
+      p.active=false;p.group.visible=false;updateWork(1);showToast('SUPPLY COMPONENT COLLECTED');
+    }
+  });
+  posEl.textContent='X '+String(Math.round(mech.position.x+50)).padStart(3,'0')+' · Z '+String(Math.round(mech.position.z+50)).padStart(3,'0');
+  healthFill.style.width=health+'%';
+}
+
+function updateCamera(dt){
+  const target=mech.position.clone().add(new THREE.Vector3(0,3.8,0));
+  const horizontal=Math.cos(cameraPitch)*cameraDistance;
+  desiredCamera.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance+2,target.z+Math.cos(cameraYaw)*horizontal);
+  camera.position.lerp(desiredCamera,1-Math.exp(-4.8*dt));
+  cameraTarget.copy(target);camera.lookAt(cameraTarget);
+  // Keep the planet and orbital structures in the view as the camera moves.
+  stars.rotation.y+=dt*.0015;
+}
+function resize(){
+  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  updateMech(dt);updateCamera(dt);
+  renderer.render(scene,camera);
+}
+cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+
+mech.rotation.y=Math.PI;
+updateCamera(1/60);animate();
+setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
+if(isTouch){document.querySelector('#controls-hint').style.display='none';}
+else{joy.style.opacity='.75';document.querySelector('.action-cluster').style.opacity='.92';}
+showToast('WORKER FRAME READY');
++n.toLocaleString('en-US',{maximumFractionDigits:4});
+}
+function tokenField(token,keys){for(const key of keys){if(token&&token[key]!==undefined&&token[key]!==null)return token[key];}return null;}
+function renderElysiumTokens(payload){
+  let rows=Array.isArray(payload)?payload:(payload.tokens||payload.items||payload.result||payload.data||[]);
+  if(!Array.isArray(rows)&&rows&&typeof rows==='object')rows=Object.values(rows);
+  if(!Array.isArray(rows)||!rows.length){tokenRows.innerHTML='<tr><td colspan="5" class="token-empty">NO TOKEN RECORDS RETURNED. OPEN EXPLORER FOR THE FULL LIST.</td></tr>';return;}
+  tokenRows.replaceChildren();
+  rows.slice(0,30).forEach(token=>{
+    const name=String(tokenField(token,['name','token_name','title'])||'Unknown token');
+    const symbol=String(tokenField(token,['symbol','ticker'])||'TOKEN');
+    const address=String(tokenField(token,['address','contract_address','token_address','hash'])||'');
+    const price=tokenField(token,['price_usd','price','priceUsd','usd_price']);
+    const change=Number(tokenField(token,['change','change_24h','price_change_24h','change24h']));
+    const mcap=tokenField(token,['mcap','market_cap','marketCap','marketcap']);
+    const holders=tokenField(token,['holders','holder_count','holders_count']);
+    const tr=document.createElement('tr');
+    const asset=document.createElement('td');asset.className='token-asset';
+    const symbolEl=document.createElement('b');symbolEl.textContent=symbol.slice(0,18);
+    const nameEl=document.createElement('small');nameEl.textContent=name.slice(0,30);
+    asset.append(symbolEl,nameEl);
+    const priceEl=document.createElement('td');priceEl.textContent=formatTokenPrice(price);
+    const changeEl=document.createElement('td');changeEl.textContent=Number.isFinite(change)?(change>0?'+':'')+change.toFixed(2)+'%':'—';if(Number.isFinite(change))changeEl.className=change>=0?'positive':'negative';
+    const mcapEl=document.createElement('td');mcapEl.textContent=formatMarketNumber(mcap);
+    const holdersEl=document.createElement('td');holdersEl.textContent=holders===null?'—':Number(holders).toLocaleString('en-US');
+    tr.append(asset,priceEl,changeEl,mcapEl,holdersEl);
+    if(address){tr.classList.add('token-clickable');tr.tabIndex=0;tr.setAttribute('role','link');tr.addEventListener('click',()=>window.open('https://elyscan.fun/token/'+encodeURIComponent(address),'_blank','noopener'));tr.addEventListener('keydown',e=>{if(e.key==='Enter')window.open('https://elyscan.fun/token/'+encodeURIComponent(address),'_blank','noopener');});}
+    tokenRows.append(tr);
+  });
+}
+async function loadElysiumTokens(){
+  tokenRows.innerHTML='<tr><td colspan="5" class="token-empty">SYNCING LIVE ELYSIUM TOKEN DATA…</td></tr>';
+  tokenUpdated.textContent='UPDATING…';tokenFeedStatus.textContent='SOURCE: ELYSCAN TOKEN INDEXER';
+  try{
+    const response=await fetch('https://elyscan.fun/api/tokens?kind=20&sort=mcap&p=1&n=30',{headers:{Accept:'application/json'},cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json();renderElysiumTokens(data);
+    tokenUpdated.textContent='UPDATED '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    tokenFeedStatus.textContent='INDEXER FEED · REFRESHED ON DEMAND';
+  }catch(error){
+    tokenRows.innerHTML='<tr><td colspan="5" class="token-empty">LIVE FEED UNAVAILABLE IN THIS SESSION.<br>USE OPEN EXPLORER TO VIEW CURRENT ELYSIUM TOKENS.</td></tr>';
+    tokenUpdated.textContent='FEED OFFLINE';tokenFeedStatus.textContent='CONNECTION ERROR · EXPLORER LINK AVAILABLE';
+  }
+}
+document.querySelector('#token-terminal-close').addEventListener('click',closeTokenTerminal);
+document.querySelector('#token-refresh').addEventListener('click',loadElysiumTokens);
+\nfunction openMenu(){document.querySelector('#menu-overlay').classList.add('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','false');}
 function closeMenu(){document.querySelector('#menu-overlay').classList.remove('open');document.querySelector('#menu-overlay').setAttribute('aria-hidden','true');}
 document.querySelector('#menu-toggle').addEventListener('click',openMenu);
 document.querySelector('#menu-close').addEventListener('click',closeMenu);

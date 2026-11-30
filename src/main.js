@@ -7,6 +7,8 @@ const xpFill = document.querySelector('#xp-fill');
 const xpText = document.querySelector('#xp-text');
 const levelEl = document.querySelector('#level');
 const healthFill = document.querySelector('#health-fill');
+const targetHpFill = document.querySelector('#target-hp-fill');
+const targetHpText = document.querySelector('#target-hp-text');
 const energyFill = document.querySelector('#energy-fill');
 const posEl = document.querySelector('#position-readout');
 const joy = document.querySelector('#joystick');
@@ -264,6 +266,7 @@ let joyPointer=null,joyVector=new THREE.Vector2(),cameraPointer=null,lastPointer
 let cameraYaw=0,cameraPitch=.22,cameraDistance=13;
 let xp=0,level=1,crystals=0,credits=0,energy=100,health=100;
 let locked=false,dashTimer=0,attackTimer=0,skillTimer=0,pulseTimer=0,toastTimer=0,interactCooldown=0;
+let targetHP=100,targetRespawnTimer=0,targetAlive=true;
 const clock=new THREE.Clock();
 const moveVec=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3();
 const cameraTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3();
@@ -288,10 +291,36 @@ function doDash(){
 }
 function doSkill(){
   if(energy<30){showToast('ENERGY INSUFFICIENT');return;}
-  setEnergy(energy-30);skillTimer=.8;pulseTimer=1.05;pulseRing.visible=true;pulseRing.position.set(mech.position.x,.45,mech.position.z);pulseRing.scale.set(.2,.2,.2);showToast('VOID PULSE ACTIVATED');
+  setEnergy(energy-30);skillTimer=.8;pulseTimer=1.05;pulseRing.visible=true;pulseRing.position.set(mech.position.x,.45,mech.position.z);pulseRing.scale.set(.2,.2,.2);\n  if(targetAlive&&mech.position.distanceTo(targetGroup.position)<=14)damageTarget(52);else showToast('VOID PULSE · NO HOSTILE IN RANGE');
+}
+function updateTargetHud(){
+  targetHpFill.style.width=targetHP+'%';
+  targetHpText.textContent=Math.ceil(targetHP)+'%';
+}
+function damageTarget(amount){
+  if(!targetAlive)return;
+  targetHP=Math.max(0,targetHP-amount);
+  updateTargetHud();
+  if(targetHP<=0){
+    targetAlive=false;targetGroup.visible=false;targetRespawnTimer=6;
+    locked=false;lockReticle.visible=false;
+    credits+=20;document.querySelector('#coin-count').textContent=credits;
+    updateXP(40);showToast('TARGET DESTROYED · +40 XP');
+  }else{
+    showToast('TARGET HIT · '+Math.ceil(targetHP)+'% HP');
+  }
 }
 function doAttack(){
-  attackTimer=.28;mech.userData.blade.visible=true;showToast('ENERGY STRIKE');
+  attackTimer=.28;mech.userData.blade.visible=true;
+  if(targetAlive&&mech.position.distanceTo(targetGroup.position)<=10){
+    const start=mech.position.clone().add(new THREE.Vector3(0,3.1,0));
+    const end=targetGroup.position.clone().add(new THREE.Vector3(0,2,0));
+    const beamDir=end.clone().sub(start);
+    attackBeam.position.copy(start).addScaledVector(beamDir,.5);
+    attackBeam.scale.set(1,beamDir.length(),1);
+    attackBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),beamDir.normalize());
+    attackBeam.visible=true;damageTarget(28);
+  }else showToast('ENERGY STRIKE · OUT OF RANGE');
 }
 function doInteract(){
   const d=mech.position.distanceTo(beaconGroup.position);
@@ -397,7 +426,7 @@ function updateMech(dt){
   torso.rotation.z=moving?input.x*.06:0;
   bodyRoot.rotation.y=0;
   if(dashTimer>0){dashTimer-=dt;mech.position.addScaledVector(moveVec,dt*8);}
-  if(attackTimer>0){attackTimer-=dt;if(attackTimer<=0)mech.userData.blade.visible=false;}
+  if(attackTimer>0){attackTimer-=dt;if(attackTimer<=0){mech.userData.blade.visible=false;attackBeam.visible=false;}}\n  if(!targetAlive){targetRespawnTimer-=dt;if(targetRespawnTimer<=0){targetAlive=true;targetHP=100;targetGroup.visible=true;updateTargetHud();showToast('HOSTILE TARGET RESPAWNED');}}\n  if(targetAlive)targetGroup.rotation.y+=dt*.35;
   if(skillTimer>0)skillTimer-=dt;
   if(pulseTimer>0){pulseTimer-=dt;const p=1-pulseTimer/1.05;pulseRing.scale.setScalar(.2+p*18);pulseRing.material.opacity=Math.max(0,pulseTimer);if(pulseTimer<=0)pulseRing.visible=false;}
   setEnergy(energy+dt*(moving?2.2:6));
@@ -441,6 +470,7 @@ function animate(){
   renderer.render(scene,camera);
 }
 cameraYaw=0;cameraPitch=.22;cameraDistance=isTouch?15:13;
+updateTargetHud();
 mech.rotation.y=Math.PI;
 updateCamera(1/60);animate();
 setTimeout(()=>document.querySelector('#loading-screen').classList.add('done'),850);
